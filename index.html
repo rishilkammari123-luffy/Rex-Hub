@@ -101,7 +101,8 @@ $('#forgotPassword').onclick=async()=>{
  catch(err){authMessage(err.message||'Could not send reset email.',true)}
 };
 async function loadCloudData(){
- const {data:resourceData,error:resourceError}=await sb.from('study_resources').select('*').order('created_at',{ascending:false});
+ const resourceSelect=authSession?.user?.id?'*':'id,title,subject,stage,chapter,description,storage_path,moderation_status,created_at';
+ const {data:resourceData,error:resourceError}=await sb.from('study_resources').select(resourceSelect).order('created_at',{ascending:false});
  if(resourceError)throw resourceError;
  const viewerId=authSession?.user?.id||null;
  const isAdmin=currentProfile?.role==='admin';
@@ -124,7 +125,9 @@ async function loadCloudData(){
 }
 
 async function signOutNow(){
- const {error}=await sb.auth.signOut();if(error)alert(error.message);else await showPublicWorkspace();
+ const {error}=await sb.auth.signOut();
+ if(error)alert(error.message);
+ // The SIGNED_OUT auth listener returns the visitor to public mode.
 }
 async function claimAdmin(){
  const code=$('#adminClaimCode')?.value.trim();if(!code){alert('Enter the one-time owner setup code first.');return}
