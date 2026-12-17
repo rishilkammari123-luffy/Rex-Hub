@@ -58,7 +58,7 @@
 <div class="navlabel">CONNECT</div><button class="navbtn" data-page="Community"><span class="ico">◎</span> Community</button>
 <div class="sidebar-bottom"><div class="navlabel">YOUR SPACE</div><button class="navbtn" data-page="Settings"><span class="ico">⚙</span> Settings</button><button class="navbtn hidden" id="adminNav" data-page="Admin panel"><span class="ico">♛</span> Admin panel</button><div class="user"><div class="avatar">S</div><div><b id="userlabel">Student</b><small>Cambridge learner</small></div></div></div></aside>
 <main class="main"><header class="topbar"><div><button class="btn ghost mobilemenu" id="menu">☰</button> <span class="crumb">Workspace　›　<b id="crumb">Overview</b></span></div><input class="search" id="globalSearch" placeholder="⌕  Search notes and keywords..."></header><div class="content" id="content"></div></main></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const SUPABASE_URL='https://ymutnoqsrsrnytuxtsqs.supabase.co';
@@ -109,8 +109,8 @@ async function loadCloudData(){
  const keywordRows=(contentData||[]).filter(r=>r.content_type==='keyword');
  const flashRows=(contentData||[]).filter(r=>r.content_type==='flashcard');
  const quizRows=(contentData||[]).filter(r=>r.content_type==='quiz');
- words=keywordRows.map(r=>[r.title,r.content.subject||'General',r.content.definition||'',r.content.example||'']);
- cards=flashRows.map(r=>[r.content.front||r.title,r.content.back||'',r.content.subject||'General']);
+ if(keywordRows.length)words=keywordRows.map(r=>[r.title,r.content.subject||'General',r.content.definition||'',r.content.example||'']);
+ if(flashRows.length)cards=flashRows.map(r=>[r.content.front||r.title,r.content.back||'',r.content.subject||'General']);
  if(quizRows.length)questions=quizRows.map(r=>[r.content.question||r.title,r.content.options||[],Number(r.content.correctIndex)||0,r.content.explanation||'']);
  const permission=await sb.from('content_permissions').select('can_contribute').eq('user_id',authSession.user.id).maybeSingle();
  if(permission.error)throw permission.error;
