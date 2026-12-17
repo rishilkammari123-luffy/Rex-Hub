@@ -17,7 +17,7 @@ Open `index.html` in a modern browser. No build step or package installation is 
 
 ## Publish with GitHub Pages
 1. Open the repository's **Settings → Pages**.
-2. Under **Build and deployment**, set the source to **GitHub Actions**.
+2. Under **Build and deployment**, set the source to **GitHub Actions** and save.
 3. The workflow in `.github/workflows/deploy.yml` will publish the site after pushes to `main`.
 4. After the workflow succeeds, the Pages URL appears in **Settings → Pages**.
 
