@@ -60,7 +60,7 @@
 <main class="main"><header class="topbar"><div><button class="btn ghost mobilemenu" id="menu">☰</button> <span class="crumb">Workspace　›　<b id="crumb">Overview</b></span></div><input class="search" id="globalSearch" placeholder="⌕  Search notes and keywords..."></header><div class="content" id="content"></div></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
-const $=s=>document.querySelector(s), $=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const SUPABASE_URL='https://ymutnoqsrsrnytuxtsqs.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_ss4QB6N7FAtMI89YkHMtCA_Cmn0jR2j';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
@@ -111,7 +111,7 @@ async function loadCloudData(){
  const quizRows=(contentData||[]).filter(r=>r.content_type==='quiz');
  words=keywordRows.map(r=>[r.title,r.content.subject||'General',r.content.definition||'',r.content.example||'']);
  cards=flashRows.map(r=>[r.content.front||r.title,r.content.back||'',r.content.subject||'General']);
- questions=quizRows.map(r=>[r.content.question||r.title,r.content.options||[],Number(r.content.correctIndex)||0,r.content.explanation||'']);
+ if(quizRows.length)questions=quizRows.map(r=>[r.content.question||r.title,r.content.options||[],Number(r.content.correctIndex)||0,r.content.explanation||'']);
  const permission=await sb.from('content_permissions').select('can_contribute').eq('user_id',authSession.user.id).maybeSingle();
  if(permission.error)throw permission.error;
  canContribute=currentProfile.role==='admin'||!!permission.data?.can_contribute;
@@ -334,7 +334,7 @@ else if(page==='Quiz arena'){c.innerHTML=heading('PRACTICE & PROGRESS','Quiz are
 else if(page==='Flashcards'){
  const composer=canContribute?'<form id="flashSubmitForm" class="admin-section"><h3>Submit a flashcard</h3><div class="formgrid"><div class="formfield"><label>Question / front</label><input class="field" name="title" maxlength="160" required></div><div class="formfield"><label>Subject</label><input class="field" name="subject" maxlength="60" value="General"></div></div><div class="formfield"><label>Answer / back</label><textarea class="field" name="body" maxlength="1000" required rows="2"></textarea></div><button class="btn primary">Submit flashcard</button></form>':'';
  c.innerHTML=heading('ACTIVE RECALL','Flashcard studio','Flip through key ideas and test your memory.')+composer+'<div style="max-width:700px;margin:auto"><div class="row muted"><span class="tag">REVISION DECK</span><span id="cardCount"></span></div><button class="flash" id="flashCard"><span class="eyebrow" id="flashLabel">QUESTION</span><strong id="flashText"></strong><span class="muted">Click to reveal the answer</span></button><div class="row" style="margin-top:14px"><button class="btn ghost" id="prevCard">← Previous</button><button class="btn primary" id="nextCard">Next card →</button></div></div>';
- if(cards.length){ci=Math.min(ci,cards.length-1);showCard()}else{$('#flashText').textContent='No approved flashcards yet.';$('#cardCount').textContent='0 cards';$('#flashLabel').textContent='EMPTY DECK'}
+ if(cards.length){ci=Math.min(ci,cards.length-1);showCard()}else{$('#prevCard').disabled=true;$('#nextCard').disabled=true;$('#flashText').textContent='No approved flashcards yet.';$('#cardCount').textContent='0 cards';$('#flashLabel').textContent='EMPTY DECK'}
  if($('#flashSubmitForm'))$('#flashSubmitForm').onsubmit=async e=>{e.preventDefault();try{await submitCommunityContent(e.currentTarget)}catch(err){alert(err.message)}};
 }
 else if(page==='Study planner'){const done=tasks.filter(t=>t.done).length,pc=tasks.length?Math.round(done/tasks.length*100):0;c.innerHTML=heading('YOUR ROUTINE','Study planner','Turn big goals into manageable study sessions.')+'<div class="panel" style="padding:21px;max-width:780px"><div class="row"><b>My study checklist</b><span class="tag">'+pc+'% complete</span></div><div class="progress"><i style="width:'+pc+'%"></i></div><form id="taskForm" class="toolrow"><input class="field" id="taskText" style="flex:1" placeholder="Add a study task..." required><button class="btn primary">＋ Add task</button></form>'+tasks.map((t,i)=>'<label class="task"><input type="checkbox" data-task="'+i+'" '+(t.done?'checked':'')+'><span>'+escapeHTML(t.text)+'</span></label>').join('')+'</div>';$('#taskForm').onsubmit=e=>{e.preventDefault();tasks.push({text:$('#taskText').value.trim(),done:false});save();render()};$$('[data-task]').forEach(x=>x.onchange=()=>{tasks[+x.dataset.task].done=x.checked;save();render()});}
@@ -345,6 +345,7 @@ else if(page==='Community'){
  '<div class="grid"><div class="card"><h3>Community guidelines</h3><p>Share original notes. Be respectful. Check facts before uploading. Never publish private contact details or personal information.</p></div><div class="card"><h3>How publishing works</h3><p>Students browse approved materials. Authorised contributors submit drafts. The owner administrator reviews and publishes each submission.</p></div></div>';
  if($('#quizSubmitForm'))$('#quizSubmitForm').onsubmit=async e=>{e.preventDefault();try{await submitCommunityContent(e.currentTarget)}catch(err){alert(err.message)}};
 }
+else if(page==='Admin panel'){renderAdminPanel().catch(err=>{$('#content').innerHTML='<div class="empty">Could not load admin tools: '+escapeHTML(err.message)+'</div>'})}
 else if(page==='Settings'){
  const adminSetup=currentProfile?.role==='admin'
   ?'<div class="local-note">Owner administrator access is active for this account.</div>'
