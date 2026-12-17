@@ -58,7 +58,7 @@
 <div class="navlabel">CONNECT</div><button class="navbtn" data-page="Community"><span class="ico">◎</span> Community</button>
 <div class="sidebar-bottom"><div class="navlabel">YOUR SPACE</div><button class="navbtn" data-page="Settings"><span class="ico">⚙</span> Settings</button><button class="navbtn hidden" id="adminNav" data-page="Admin panel"><span class="ico">♛</span> Admin panel</button><div class="user"><div class="avatar">S</div><div><b id="userlabel">Student</b><small>Cambridge learner</small></div></div></div></aside>
 <main class="main"><header class="topbar"><div><button class="btn ghost mobilemenu" id="menu">☰</button> <span class="crumb">Workspace　›　<b id="crumb">Overview</b></span></div><input class="search" id="globalSearch" placeholder="⌕  Search notes and keywords..."></header><div class="content" id="content"></div></main></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=s=>document.querySelector(s), $=s=>[...document.querySelectorAll(s)];
 const SUPABASE_URL='https://ymutnoqsrsrnytuxtsqs.supabase.co';
@@ -116,6 +116,135 @@ async function loadCloudData(){
  if(permission.error)throw permission.error;
  canContribute=currentProfile.role==='admin'||!!permission.data?.can_contribute;
 }
+
+async function signOutNow(){
+ const {error}=await sb.auth.signOut();if(error)alert(error.message);else showAuth();
+}
+async function claimAdmin(){
+ const code=$('#adminClaimCode')?.value.trim();if(!code){alert('Enter the one-time owner setup code first.');return}
+ const button=$('#claimAdminButton');button.disabled=true;
+ try{
+  const {data,error}=await sb.rpc('claim_initial_admin',{p_code:code});
+  if(error)throw error;
+  if(data!==true){alert('The setup code was not accepted. It may have expired or an administrator may already be set up.');return}
+  const {data:profile,error:profileError}=await sb.from('profiles').select('id,display_name,role').eq('id',authSession.user.id).single();
+  if(profileError)throw profileError;
+  currentProfile=profile;await loadCloudData();
+  $('#userlabel').textContent=username+' · Admin';$('#adminNav').classList.remove('hidden');
+  $('.workspace').innerHTML='<i class="dot"></i> Administrator workspace';
+  alert('Owner administrator access activated for this signed-in account.');
+  go('Admin panel');
+ }catch(err){alert(err.message||'Could not activate administrator access.')}
+ finally{button.disabled=false}
+}
+function noteSubmissionForm(){
+ if(!canContribute)return '';
+ return '<form id="resourceSubmitForm" class="admin-section"><h3>＋ Submit a study resource</h3><p>'+(currentProfile.role==='admin'?'As administrator, your resource will be published immediately.':'Your resource will be sent to the administrator for approval.')+'</p>'+
+ '<div class="formgrid"><div class="formfield"><label>Resource title</label><input class="field" name="title" maxlength="140" required></div><div class="formfield"><label>Subject</label><select class="field" name="subject" required><option>Mathematics</option><option>Biology</option><option>Physics</option><option>Chemistry</option><option>English</option><option>Global Perspectives</option><option>French</option><option>Computing</option><option>Telugu</option></select></div>'+
+ '<div class="formfield"><label>Cambridge stage</label><input class="field" name="stage" maxlength="40" value="Stage 9" required></div><div class="formfield"><label>Chapter / topic</label><input class="field" name="chapter" maxlength="100" required></div></div>'+
+ '<div class="formfield"><label>Description</label><textarea class="field" name="description" maxlength="1000" rows="2"></textarea></div>'+
+ '<div class="formfield"><label>Attachment (PDF, DOC/DOCX, PNG, JPG or TXT; max 20 MB)</label><input class="field" name="file" type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.txt"></div>'+
+ '<div class="form-actions"><button class="btn primary" type="submit">Submit resource</button></div></form>';
+}
+async function submitResource(form){
+ const fd=new FormData(form),file=fd.get('file');
+ const title=String(fd.get('title')||'').trim();
+ if(!title)throw new Error('Enter a resource title.');
+ let storagePath=null;
+ if(file&&file.size){
+  if(file.size>20*1024*1024)throw new Error('The file must be 20 MB or smaller.');
+  const allowed=['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','image/png','image/jpeg','text/plain'];
+  if(!allowed.includes(file.type))throw new Error('That file type is not allowed.');
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90);
+  storagePath=authSession.user.id+'/'+crypto.randomUUID()+'_'+safeName;
+  const {error:uploadError}=await sb.storage.from('rex-hub-resources').upload(storagePath,file,{contentType:file.type,upsert:false});
+  if(uploadError)throw uploadError;
+ }
+ const payload={
+  owner_id:authSession.user.id,title,
+  subject:String(fd.get('subject')),stage:String(fd.get('stage')).trim(),
+  chapter:String(fd.get('chapter')).trim(),description:String(fd.get('description')||'').trim(),
+  storage_path:storagePath,moderation_status:currentProfile.role==='admin'?'approved':'pending'
+ };
+ const {error}=await sb.from('study_resources').insert(payload);
+ if(error){if(storagePath)await sb.storage.from('rex-hub-resources').remove([storagePath]);throw error}
+ await refreshCloud();alert(currentProfile.role==='admin'?'Resource published.':'Resource submitted for admin approval.');
+}
+async function downloadCloudFile(resourceId){
+ const record=notes.find(n=>String(n.id)===String(resourceId));
+ if(!record?.storage_path){alert('No attachment is linked to this resource.');return}
+ const {data,error}=await sb.storage.from('rex-hub-resources').createSignedUrl(record.storage_path,90);
+ if(error)throw error;
+ const link=document.createElement('a');link.href=data.signedUrl;link.target='_blank';link.rel='noopener';link.click();
+}
+async function removeCloudResource(id){
+ const record=notes.find(n=>String(n.id)===String(id));if(!record)return;
+ if(!confirm('Delete this study resource?'))return;
+ if(record.storage_path){
+  const {error:fileError}=await sb.storage.from('rex-hub-resources').remove([record.storage_path]);
+  if(fileError)throw fileError;
+ }
+ const {error}=await sb.from('study_resources').delete().eq('id',id);
+ if(error)throw error;
+ await refreshCloud();
+}
+async function submitCommunityContent(form){
+ const fd=new FormData(form),type=String(fd.get('content_type')),title=String(fd.get('title')||'').trim(),subject=String(fd.get('subject')||'General'),body=String(fd.get('body')||'').trim(),extra=String(fd.get('extra')||'').trim();
+ if(!title||!body)throw new Error('Complete the title and details fields.');
+ let content={subject};
+ if(type==='keyword')content={subject,definition:body,example:extra};
+ if(type==='flashcard')content={subject,front:title,back:body};
+ if(type==='quiz'){
+  const options=body.split('\n').map(x=>x.trim()).filter(Boolean);
+  const correctIndex=Number(fd.get('correct_index'));
+  if(options.length<2||options.length>8||!Number.isInteger(correctIndex)||correctIndex<0||correctIndex>=options.length)throw new Error('Enter 2–8 answer choices, then set the correct answer number (starting at 0).');
+  content={subject,question:title,options,correctIndex,explanation:extra};
+ }
+ const status=currentProfile.role==='admin'?'approved':'pending';
+ const {error}=await sb.from('community_content').insert({
+  owner_id:authSession.user.id,content_type:type,title,content,moderation_status:status
+ });
+ if(error)throw error;
+ await refreshCloud();
+ alert(status==='approved'?'Content published.':'Content submitted for admin approval.');
+}
+async function moderateItem(table,id,status){
+ const {error}=await sb.from(table).update({moderation_status:status}).eq('id',id);
+ if(error)throw error;
+ await renderAdminPanel();
+ if(page==='Notes library'||page==='Keyword vault'||page==='Flashcards')await refreshCloud();
+}
+async function grantContributor(form,revoke=false){
+ const fd=new FormData(form),email=String(fd.get('email')||'').trim(),note=String(fd.get('note')||'').trim();
+ if(!email)throw new Error('Enter the account email address.');
+ const {data,error}=revoke
+  ?await sb.rpc('admin_revoke_contributor',{p_email:email})
+  :await sb.rpc('admin_grant_contributor',{p_email:email,p_note:note});
+ if(error)throw error;
+ alert(data===true?(revoke?'Contributor access revoked.':'Contributor access granted.'):'No matching registered account was found.');
+ await renderAdminPanel();
+}
+async function renderAdminPanel(){
+ if(currentProfile?.role!=='admin'){go('Overview');return}
+ const c=$('#content');c.innerHTML=heading('OWNER CONTROLS','Admin panel','Review submissions, publish learning content and grant contributor access.')+'<div class="muted">Loading moderation queue…</div>';
+ const [r,cnt]=await Promise.all([
+  sb.from('study_resources').select('*').eq('moderation_status','pending').order('created_at',{ascending:true}),
+  sb.from('community_content').select('*').eq('moderation_status','pending').order('created_at',{ascending:true})
+ ]);
+ if(r.error)throw r.error;if(cnt.error)throw cnt.error;
+ pendingResources=r.data||[];pendingContent=cnt.data||[];
+ const renderPendingResource=x=>'<div class="review-item"><b>'+escapeHTML(x.title)+'</b><p>'+escapeHTML(x.subject)+' · '+escapeHTML(x.stage)+' · '+escapeHTML(x.chapter)+'<br>'+escapeHTML(x.description||'')+'<br><span class="muted">Submitted by '+escapeHTML(x.owner_id)+'</span></p><div class="admin-actions"><button class="btn primary" data-moderate-resource="approve" data-id="'+x.id+'">Approve & publish</button><button class="btn ghost" data-moderate-resource="reject" data-id="'+x.id+'">Reject</button></div></div>';
+ const renderPendingContent=x=>'<div class="review-item"><b>'+escapeHTML(x.title)+'</b><p>'+escapeHTML(x.content_type)+' · '+escapeHTML(x.content.subject||'General')+'<br>'+escapeHTML(x.content.definition||x.content.back||x.content.explanation||'')+'<br><span class="muted">Submitted by '+escapeHTML(x.owner_id)+'</span></p><div class="admin-actions"><button class="btn primary" data-moderate-content="approve" data-id="'+x.id+'">Approve & publish</button><button class="btn ghost" data-moderate-content="reject" data-id="'+x.id+'">Reject</button></div></div>';
+ c.innerHTML=heading('OWNER CONTROLS','Admin panel','Review submissions, publish learning content and grant contributor access.')+
+ '<div class="stats"><div class="stat"><div class="label">PENDING RESOURCES</div><strong>'+pendingResources.length+'</strong></div><div class="stat"><div class="label">PENDING STUDY CONTENT</div><strong>'+pendingContent.length+'</strong></div><div class="stat"><div class="label">YOUR ROLE</div><strong style="font-size:17px">OWNER ADMIN</strong></div><div class="stat"><div class="label">CONTENT PERMISSION</div><strong style="font-size:17px">CONTROLLED</strong></div></div>'+
+ '<section class="admin-section"><h3>Pending resource submissions</h3><p>Only approved resources are visible in the student library.</p>'+(pendingResources.length?pendingResources.map(renderPendingResource).join(''):'<div class="empty">No pending resources.</div>')+'</section>'+
+ '<section class="admin-section"><h3>Pending keyword, flashcard and quiz submissions</h3><p>Review learning content before it becomes visible to students.</p>'+(pendingContent.length?pendingContent.map(renderPendingContent).join(''):'<div class="empty">No pending content.</div>')+'</section>'+
+ '<section class="admin-section"><h3>Grant contributor access</h3><p>Only accounts you authorize can submit content for review. Students cannot self-promote.</p><form id="grantContributorForm"><div class="formgrid"><div class="formfield"><label>Registered student email</label><input class="field" name="email" type="email" required maxlength="254"></div><div class="formfield"><label>Note (optional)</label><input class="field" name="note" maxlength="300"></div></div><div class="admin-actions"><button class="btn primary" type="submit">Grant permission</button><button class="btn ghost" type="button" id="revokeContributorButton">Revoke permission</button></div></form></section>'+
+ '<section class="admin-section"><h3>Permission model</h3><p>Students can read approved content. Authorized contributors can submit drafts only. You alone can approve, reject or publish shared materials, and you can grant or revoke contributor access.</p></section>';
+ $('#grantContributorForm').onsubmit=async e=>{e.preventDefault();try{await grantContributor(e.currentTarget,false)}catch(err){alert(err.message)}};
+ $('#revokeContributorButton').onclick=async()=>{try{await grantContributor($('#grantContributorForm'),true)}catch(err){alert(err.message)}};
+}
+
 async function enterWorkspace(session){
  if(!session?.user)return;authSession=session;
  $('#authGate').classList.add('hidden');
