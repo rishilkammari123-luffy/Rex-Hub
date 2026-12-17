@@ -58,13 +58,13 @@
 <div class="navlabel">CONNECT</div><button class="navbtn" data-page="Community"><span class="ico">◎</span> Community</button>
 <div class="sidebar-bottom"><div class="navlabel">YOUR SPACE</div><button class="navbtn" data-page="Settings"><span class="ico">⚙</span> Settings</button><button class="navbtn hidden" id="adminNav" data-page="Admin panel"><span class="ico">♛</span> Admin panel</button><div class="user"><div class="avatar">S</div><div><b id="userlabel">Student</b><small>Cambridge learner</small></div></div></div></aside>
 <main class="main"><header class="topbar"><div><button class="btn ghost mobilemenu" id="menu">☰</button> <span class="crumb">Workspace　›　<b id="crumb">Overview</b></span></div><input class="search" id="globalSearch" placeholder="⌕  Search notes and keywords..."></header><div class="content" id="content"></div></main></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 const $=s=>document.querySelector(s), $=s=>[...document.querySelectorAll(s)];
 const SUPABASE_URL='https://ymutnoqsrsrnytuxtsqs.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_ss4QB6N7FAtMI89YkHMtCA_Cmn0jR2j';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let authMode='signin',authSession=null,currentProfile=null,canContribute=false,adminProfiles=[],contributors=[],pendingResources=[],pendingContent=[];
+let authMode='signin',authSession=null,currentProfile=null,canContribute=false,adminProfiles=[],contributors=[],pendingResources=[],pendingContent=[],enteredSessionId=null,enteringSessionId=null;
 function authMessage(message,isError=false){const n=$('#authMessage');if(n){n.textContent=message;n.style.color=isError?'#f09aa5':'#bbaeff'}}
 function setAuthMode(mode){
  authMode=mode;const signup=mode==='signup';
@@ -102,7 +102,7 @@ $('#forgotPassword').onclick=async()=>{
 async function loadCloudData(){
  const {data:resourceData,error:resourceError}=await sb.from('study_resources').select('*').order('created_at',{ascending:false});
  if(resourceError)throw resourceError;
- const visibleResources=(resourceData||[]).filter(r=>currentProfile.role==='admin'||r.moderation_status==='approved');
+ const visibleResources=(resourceData||[]).filter(r=>currentProfile.role==='admin'||r.moderation_status==='approved'||r.owner_id===authSession.user.id);
  notes=visibleResources.map(r=>({id:r.id,title:r.title,subject:r.subject,stage:r.stage,chapter:r.chapter,desc:r.description||'',author:r.owner_id===authSession.user.id?'You':'Rex Hub member',storage_path:r.storage_path,fileName:r.storage_path?r.storage_path.split('/').pop():'',moderation_status:r.moderation_status}));
  const {data:contentData,error:contentError}=await sb.from('community_content').select('*').eq('moderation_status','approved').order('created_at',{ascending:false});
  if(contentError)throw contentError;
@@ -246,20 +246,26 @@ async function renderAdminPanel(){
 }
 
 async function enterWorkspace(session){
- if(!session?.user)return;authSession=session;
+ if(!session?.user||enteredSessionId===session.user.id||enteringSessionId===session.user.id)return;
+ authSession=session;enteringSessionId=session.user.id;
  $('#authGate').classList.add('hidden');
  try{
   const {data:profile,error}=await sb.from('profiles').select('id,display_name,role').eq('id',session.user.id).single();
-  if(error)throw error;currentProfile=profile;username=profile.display_name||'Student';
+  if(error)throw error;
+  currentProfile=profile;username=profile.display_name||'Student';
   await loadCloudData();
-  $('#userlabel').textContent=username+ (currentProfile.role==='admin'?' · Admin':'');
+  enteredSessionId=session.user.id;
+  $('#userlabel').textContent=username+(currentProfile.role==='admin'?' · Admin':'');
   $('#adminNav').classList.toggle('hidden',currentProfile.role!=='admin');
   $('.workspace').innerHTML='<i class="dot"></i> '+(currentProfile.role==='admin'?'Administrator workspace':'Student workspace');
   $('.app').classList.remove('hidden');go('Overview');
- }catch(err){$('#authGate').classList.remove('hidden');authMessage('Could not load your student profile: '+(err.message||'Please try again.'),true)}
+ }catch(err){
+  $('#authGate').classList.remove('hidden');
+  authMessage('Could not load your student profile: '+(err.message||'Please try again.'),true);
+ }finally{if(enteringSessionId===session.user.id)enteringSessionId=null}
 }
 function showAuth(){
- authSession=null;currentProfile=null;canContribute=false;
+ authSession=null;currentProfile=null;canContribute=false;enteredSessionId=null;enteringSessionId=null;
  $('.app').classList.add('hidden');$('#authGate').classList.remove('hidden');setAuthMode('signin');
 }
 sb.auth.onAuthStateChange((event,session)=>{
@@ -309,13 +315,54 @@ function render(){let c=$('#content');if(page==='Overview'){c.innerHTML=heading(
 '<p class="footer-note">REX HUB is an independent student learning project. Cambridge is a registered trademark of Cambridge University Press & Assessment; this project is not affiliated with or endorsed by Cambridge.</p>';
 wireGo();}
 else if(page==='Subjects'){renderSubjectsPage(c);}
-else if(page==='Notes library'){c.innerHTML=heading('RESOURCE LIBRARY','Notes library','Browse approved study resources. Adding shared content is currently restricted to authorized admins.','<span class="tag">READ-ONLY · ADMIN AUTHORIZATION REQUIRED</span>')+'<div class="local-note">ⓘ Resources added here are stored in this browser only. Cloud sharing between students will be added after secure accounts and shared storage are connected.</div><div id="noteTools" class="toolrow"><input class="field" id="noteSearch" placeholder="Search title, topic or chapter..."><select class="field" id="subjectFilter"><option>All subjects</option>'+subjects.map(s=>'<option>'+s+'</option>').join('')+'</select></div><div id="noteResults"></div>';$('#noteSearch').oninput=e=>renderNotes(e.target.value);$('#subjectFilter').onchange=()=>renderNotes($('#noteSearch').value);renderNotes();}
-else if(page==='Keyword vault'){c.innerHTML=heading('KEY CONCEPTS','Keyword vault','Search important terms, definitions and examples.','<span class="tag">ADMIN ONLY</span>')+'<div class="toolrow"><input class="field" style="flex:1" id="wordSearch" placeholder="Search keywords..."></div><div class="grid" id="wordGrid">'+words.map((w,i)=>'<button class="keyword" data-word="'+i+'"><b>'+escapeHTML(w[0])+'</b><small>'+escapeHTML(w[1])+'</small></button>').join('')+'</div><div class="detail hidden" id="wordDetail"></div>';$$('[data-word]').forEach(b=>b.onclick=()=>showWord(+b.dataset.word));$('#wordSearch').oninput=e=>{$$('#wordGrid .keyword').forEach(b=>b.classList.toggle('hidden',!(b.textContent+' '+words[+b.dataset.word][2]).toLowerCase().includes(e.target.value.toLowerCase())));};}
+else if(page==='Notes library'){
+ c.innerHTML=heading('RESOURCE LIBRARY','Notes library','Browse approved study resources and your own submissions.',canContribute?'<span class="tag">CONTRIBUTOR ACCESS</span>':'<span class="tag">STUDENT VIEW</span>')+
+ (canContribute?noteSubmissionForm():'')+
+ '<div class="toolrow"><input class="field" id="noteSearch" placeholder="Search title, topic or chapter..."><select class="field" id="subjectFilter"><option>All subjects</option>'+subjects.map(s=>'<option>'+s+'</option>').join('')+'</select></div><div id="noteResults"></div>';
+ $('#noteSearch').oninput=e=>renderNotes(e.target.value);$('#subjectFilter').onchange=()=>renderNotes($('#noteSearch').value);renderNotes();
+ if($('#resourceSubmitForm'))$('#resourceSubmitForm').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await submitResource(e.currentTarget)}catch(err){alert(err.message||'Could not submit resource.')}finally{b.disabled=false}};
+}
+else if(page==='Keyword vault'){
+ const composer=canContribute?'<form id="keywordSubmitForm" class="admin-section"><h3>Submit a keyword</h3><p>Submissions require admin approval unless you are the administrator.</p><div class="formgrid"><div class="formfield"><label>Keyword</label><input class="field" name="title" maxlength="160" required></div><div class="formfield"><label>Subject</label><input class="field" name="subject" maxlength="60" value="General"></div></div><div class="formfield"><label>Definition</label><textarea class="field" name="body" maxlength="1000" required rows="2"></textarea></div><div class="formfield"><label>Example (optional)</label><input class="field" name="extra" maxlength="500"></div><button class="btn primary">Submit keyword</button></form>':'';
+ c.innerHTML=heading('KEY CONCEPTS','Keyword vault','Search important terms, definitions and examples.')+composer+
+ '<div class="toolrow"><input class="field" style="flex:1" id="wordSearch" placeholder="Search keywords..."></div><div class="grid" id="wordGrid">'+words.map((w,i)=>'<button class="keyword" data-word="'+i+'"><b>'+escapeHTML(w[0])+'</b><small>'+escapeHTML(w[1])+'</small></button>').join('')+'</div><div class="detail hidden" id="wordDetail"></div>';
+ $$('[data-word]').forEach(b=>b.onclick=()=>showWord(+b.dataset.word));
+ $('#wordSearch').oninput=e=>{$$('#wordGrid .keyword').forEach(b=>b.classList.toggle('hidden',!(b.textContent+' '+words[+b.dataset.word][2]).toLowerCase().includes(e.target.value.toLowerCase())))};
+ if($('#keywordSubmitForm'))$('#keywordSubmitForm').onsubmit=async e=>{e.preventDefault();try{await submitCommunityContent(e.currentTarget)}catch(err){alert(err.message)}};
+}
 else if(page==='Quiz arena'){c.innerHTML=heading('PRACTICE & PROGRESS','Quiz arena','Try a short mixed-subject Cambridge-style practice quiz.')+'<div class="panel" style="padding:22px;max-width:740px"><div class="row"><span class="tag" id="qmeta">QUESTION 1 / '+questions.length+'</span><span class="muted">Score: <b id="score">0</b></span></div><div class="progress"><i id="qbar" style="width:33%"></i></div><h2 id="question" style="font:700 19px Manrope;margin:22px 0"></h2><div id="options"></div><div id="explain" class="detail hidden" style="margin-top:12px"></div><div class="row" style="margin-top:18px"><span class="muted">Choose the best answer.</span><button class="btn primary" id="next" disabled>Next question →</button></div></div>';qi=0;score=0;picked=false;loadQuestion();}
-else if(page==='Flashcards'){c.innerHTML=heading('ACTIVE RECALL','Flashcard studio','Flip through key ideas and test your memory.','<span class="tag">ADMIN ONLY</span>')+'<div style="max-width:700px;margin:auto"><div class="row muted"><span class="tag">YOUR REVISION DECK</span><span id="cardCount"></span></div><button class="flash" id="flashCard"><span class="eyebrow" id="flashLabel">QUESTION</span><strong id="flashText"></strong><span class="muted">Click to reveal the answer</span></button><div class="row" style="margin-top:14px"><button class="btn ghost" id="prevCard">← Previous</button><button class="btn primary" id="nextCard">Next card →</button></div><p class="footer-note">Flashcards are sample revision prompts. Add curriculum-specific cards as your library grows.</p></div>';showCard();}
+else if(page==='Flashcards'){
+ const composer=canContribute?'<form id="flashSubmitForm" class="admin-section"><h3>Submit a flashcard</h3><div class="formgrid"><div class="formfield"><label>Question / front</label><input class="field" name="title" maxlength="160" required></div><div class="formfield"><label>Subject</label><input class="field" name="subject" maxlength="60" value="General"></div></div><div class="formfield"><label>Answer / back</label><textarea class="field" name="body" maxlength="1000" required rows="2"></textarea></div><button class="btn primary">Submit flashcard</button></form>':'';
+ c.innerHTML=heading('ACTIVE RECALL','Flashcard studio','Flip through key ideas and test your memory.')+composer+'<div style="max-width:700px;margin:auto"><div class="row muted"><span class="tag">REVISION DECK</span><span id="cardCount"></span></div><button class="flash" id="flashCard"><span class="eyebrow" id="flashLabel">QUESTION</span><strong id="flashText"></strong><span class="muted">Click to reveal the answer</span></button><div class="row" style="margin-top:14px"><button class="btn ghost" id="prevCard">← Previous</button><button class="btn primary" id="nextCard">Next card →</button></div></div>';
+ if(cards.length){ci=Math.min(ci,cards.length-1);showCard()}else{$('#flashText').textContent='No approved flashcards yet.';$('#cardCount').textContent='0 cards';$('#flashLabel').textContent='EMPTY DECK'}
+ if($('#flashSubmitForm'))$('#flashSubmitForm').onsubmit=async e=>{e.preventDefault();try{await submitCommunityContent(e.currentTarget)}catch(err){alert(err.message)}};
+}
 else if(page==='Study planner'){const done=tasks.filter(t=>t.done).length,pc=tasks.length?Math.round(done/tasks.length*100):0;c.innerHTML=heading('YOUR ROUTINE','Study planner','Turn big goals into manageable study sessions.')+'<div class="panel" style="padding:21px;max-width:780px"><div class="row"><b>My study checklist</b><span class="tag">'+pc+'% complete</span></div><div class="progress"><i style="width:'+pc+'%"></i></div><form id="taskForm" class="toolrow"><input class="field" id="taskText" style="flex:1" placeholder="Add a study task..." required><button class="btn primary">＋ Add task</button></form>'+tasks.map((t,i)=>'<label class="task"><input type="checkbox" data-task="'+i+'" '+(t.done?'checked':'')+'><span>'+escapeHTML(t.text)+'</span></label>').join('')+'</div>';$('#taskForm').onsubmit=e=>{e.preventDefault();tasks.push({text:$('#taskText').value.trim(),done:false});save();render()};$$('[data-task]').forEach(x=>x.onchange=()=>{tasks[+x.dataset.task].done=x.checked;save();render()});}
-else if(page==='Community'){c.innerHTML=heading('LEARN TOGETHER','Student community','A supportive place to discover shared resources.')+'<div class="hero"><h2>Good learning is <span>shared learning.</span></h2><p>Community sharing will be enabled after student accounts, moderation and secure cloud storage are connected.</p></div><div class="grid"><div class="card"><h3>Community guidelines</h3><p>Share original notes. Be respectful. Check facts before uploading. Never publish private contact details or personal information.</p></div><div class="card"><h3>Coming next</h3><p>Student profiles · Shared collections · Resource review · Reporting and moderation</p></div></div>';}
-else if(page==='Settings'){c.innerHTML=heading('PREFERENCES','Settings','Personalise your study space.')+'<div class="panel" style="padding:22px;max-width:600px"><label class="muted">Display name</label><div class="toolrow" style="margin-top:8px"><input class="field" id="nameInput" value="'+escapeHTML(username)+'"><button class="btn primary" id="saveName">Save name</button></div><p class="footer-note">Your display name, notes and planner tasks stay in this browser only. Student accounts and cloud synchronisation are not connected yet.</p></div>' ;$('#saveName').onclick=()=>{username=$('#nameInput').value.trim()||'Student';localStorage.setItem('rex_user',username);$('#userlabel').textContent=username;render()};}
+else if(page==='Community'){
+ const composer=canContribute?'<form id="quizSubmitForm" class="admin-section"><h3>Submit a practice question</h3><p>Enter one answer option per line. The correct answer number starts at 0 (first option).</p><div class="formfield"><label>Question</label><input class="field" name="title" maxlength="160" required></div><div class="formfield"><label>Subject</label><input class="field" name="subject" maxlength="60" value="General"></div><div class="formfield"><label>Answer choices (one per line)</label><textarea class="field" name="body" rows="4" required></textarea></div><div class="formgrid"><div class="formfield"><label>Correct answer number (0-based)</label><input class="field" type="number" name="correct_index" min="0" max="7" value="0" required></div><div class="formfield"><label>Explanation</label><input class="field" name="extra" maxlength="500"></div></div><button class="btn primary">Submit quiz question</button></form>':'';
+ c.innerHTML=heading('LEARN TOGETHER','Student community','Discover approved shared study resources and submit new content when authorised.')+
+ '<div class="hero"><h2>Good learning is <span>shared learning.</span></h2><p>Only approved contributions appear in the shared learning space. Be respectful, use original work and never publish private information.</p></div>'+composer+
+ '<div class="grid"><div class="card"><h3>Community guidelines</h3><p>Share original notes. Be respectful. Check facts before uploading. Never publish private contact details or personal information.</p></div><div class="card"><h3>How publishing works</h3><p>Students browse approved materials. Authorised contributors submit drafts. The owner administrator reviews and publishes each submission.</p></div></div>';
+ if($('#quizSubmitForm'))$('#quizSubmitForm').onsubmit=async e=>{e.preventDefault();try{await submitCommunityContent(e.currentTarget)}catch(err){alert(err.message)}};
+}
+else if(page==='Settings'){
+ const adminSetup=currentProfile?.role==='admin'
+  ?'<div class="local-note">Owner administrator access is active for this account.</div>'
+  :'<div class="admin-section"><h3>Owner setup</h3><p>The first authorised owner account can activate administrator access once. Do not share the setup code with anyone.</p><div class="formfield"><label>One-time owner setup code</label><input class="field" id="adminClaimCode" type="password" autocomplete="off" maxlength="100"></div><button class="btn primary" id="claimAdminButton" type="button">Activate owner admin</button></div>';
+ c.innerHTML=heading('PREFERENCES','Settings','Manage your signed-in account.')+
+ '<div class="panel" style="padding:22px;max-width:650px"><label class="muted">Display name</label><div class="toolrow" style="margin-top:8px"><input class="field" id="nameInput" maxlength="60" value="'+escapeHTML(username)+'"><button class="btn primary" id="saveName">Save name</button></div>'+
+ '<p class="footer-note">Your account and shared study resources are stored in the Rex Hub cloud. Your study planner tasks remain saved in this browser.</p>'+
+ adminSetup+
+ '<div class="admin-section"><h3>Account</h3><p>Signed in as '+escapeHTML(authSession?.user?.email||'')+'</p><button class="btn ghost" id="signOutButton" type="button">Sign out</button></div></div>';
+ $('#saveName').onclick=async()=>{
+  const next=$('#nameInput').value.trim()||'Student';
+  const {error}=await sb.from('profiles').update({display_name:next}).eq('id',authSession.user.id);
+  if(error){alert(error.message);return}
+  username=next;currentProfile.display_name=next;$('#userlabel').textContent=username+(currentProfile.role==='admin'?' · Admin':'');render();
+ };
+ if($('#claimAdminButton'))$('#claimAdminButton').onclick=claimAdmin;
+ $('#signOutButton').onclick=signOutNow;
+}
 }
 function renderSubjectsPage(c){
   const scienceSubjects=['Biology','Physics','Chemistry'];
@@ -346,17 +393,30 @@ function renderSubjectsPage(c){
     '<div class="sectionhead"><h3>Key terms</h3><span class="muted">'+relevantWords.length+' keywords</span></div>'+
     (relevantWords.length?'<div class="grid">'+relevantWords.map(w=>'<div class="keyword"><b>'+escapeHTML(w[0])+'</b><small>'+escapeHTML(w[2])+'</small></div>').join('')+'</div>':'<div class="empty">No keywords have been published for this subject yet.</div>');
 }
-function resource(n){return '<div class="resource"><div class="fileico">'+(n.fileName?'📎':'▤')+'</div><div style="min-width:0"><b>'+escapeHTML(n.title)+'</b><small>'+escapeHTML(n.subject)+' · '+escapeHTML(n.stage)+' · '+escapeHTML(n.chapter)+' · By '+escapeHTML(n.author)+(n.fileName?' · '+escapeHTML(n.fileName):'')+'</small></div><div class="resource-actions">'+(n.fileName?'<button class="btn ghost" data-download-file="'+n.id+'">Download</button>':'')+(n.author==='You'?'<button class="btn ghost" data-delete-note="'+n.id+'">Remove</button>':'')+'</div></div>'}
+function resource(n){
+ const state=n.moderation_status&&n.moderation_status!=='approved'?' · '+n.moderation_status.toUpperCase():'';
+ const canRemove=currentProfile?.role==='admin'||(n.author==='You'&&['pending','rejected'].includes(n.moderation_status));
+ return '<div class="resource"><div class="fileico">'+(n.fileName?'📎':'▤')+'</div><div style="min-width:0"><b>'+escapeHTML(n.title)+'</b><small>'+escapeHTML(n.subject)+' · '+escapeHTML(n.stage)+' · '+escapeHTML(n.chapter)+' · By '+escapeHTML(n.author)+state+(n.fileName?' · '+escapeHTML(n.fileName):'')+'</small></div><div class="resource-actions">'+(n.fileName?'<button class="btn ghost" data-download-file="'+n.id+'">Download</button>':'')+(canRemove?'<button class="btn ghost" data-delete-note="'+n.id+'">Remove</button>':'')+'</div></div>'
+}
 function renderNotes(q=''){let f=notes.filter(n=>(($('#subjectFilter')?.value||'All subjects')==='All subjects'||n.subject===$('#subjectFilter').value)&&(n.title+' '+n.subject+' '+n.chapter+' '+n.desc).toLowerCase().includes(q.toLowerCase()));$('#noteResults').innerHTML=f.length?'<div class="resource-list">'+f.map(resource).join('')+'</div>':'<div class="empty">No matching approved resources found.</div>'}
 function addNoteDialog(){alert('Adding shared study resources is disabled until secure sign-in and admin authorization are connected.');}
 function showWord(i){let w=words[i];$('#wordDetail').classList.remove('hidden');$('#wordDetail').innerHTML='<span class="tag">'+escapeHTML(w[1])+'</span><h2>'+escapeHTML(w[0])+'</h2><p>'+escapeHTML(w[2])+'</p><b class="eyebrow">EXAMPLE</b><p>'+escapeHTML(w[3])+'</p>';}
 function loadQuestion(){let q=questions[qi];$('#qmeta').textContent='QUESTION '+(qi+1)+' / '+questions.length;$('#qbar').style.width=((qi+1)/questions.length*100)+'%';$('#question').textContent=q[0];$('#score').textContent=score;$('#options').innerHTML=q[1].map((o,i)=>'<button class="option" data-option="'+i+'">'+String.fromCharCode(65+i)+'.　'+o+'</button>').join('');$('#explain').classList.add('hidden');$('#next').disabled=true;$('#next').textContent=qi===questions.length-1?'See results':'Next question →';$$('[data-option]').forEach(b=>b.onclick=()=>{if(picked)return;picked=true;let i=+b.dataset.option,ok=i===q[2];if(ok)score++;$$('[data-option]').forEach((x,j)=>{x.disabled=true;if(j===q[2])x.classList.add('correct');else if(j===i)x.classList.add('wrong')});$('#score').textContent=score;$('#explain').classList.remove('hidden');$('#explain').innerHTML='<b>'+(ok?'Correct — well done!':'Not quite — keep learning.')+'</b><p>'+q[3]+'</p>';$('#next').disabled=false});}
 $('#content').addEventListener('click',e=>{let b=e.target.closest('[data-go]');if(b){go(b.dataset.go);return}let subjectButton=e.target.closest('[data-subject]');if(subjectButton){selectedSubject=subjectButton.dataset.subject;$('#crumb').textContent=selectedSubject==='Science'?'Science':selectedSubject;render();return}if(e.target.closest('[data-subject-back]')){selectedSubject=null;render();}});function wireGo(){}
 function advanceQuiz(){if(qi<questions.length-1){qi++;picked=false;loadQuestion()}else{$('#content').querySelector('.panel').innerHTML='<div class="detail" style="text-align:center"><div class="eyebrow">QUIZ COMPLETE</div><h2 style="font:800 28px Manrope">You scored '+score+' / '+questions.length+'</h2><p>Keep practising — every attempt helps you learn.</p><button class="btn primary" data-restart-quiz>Try again</button></div>'}}
-function showCard(){let c=cards[ci];$('#cardCount').textContent=(ci+1)+' / '+cards.length+' cards';$('#flashLabel').textContent=flipped?'ANSWER':'QUESTION';$('#flashText').textContent=flipped?c[1]:c[0];}
+function showCard(){if(!cards.length){$('#cardCount').textContent='0 cards';$('#flashLabel').textContent='EMPTY DECK';$('#flashText').textContent='No approved flashcards yet.';return}let c=cards[ci];$('#cardCount').textContent=(ci+1)+' / '+cards.length+' cards';$('#flashLabel').textContent=flipped?'ANSWER':'QUESTION';$('#flashText').textContent=flipped?c[1]:c[0];}
 $('#content').addEventListener('click',e=>{if(e.target.closest('#next'))advanceQuiz();if(e.target.closest('#flashCard')){flipped=!flipped;showCard()}if(e.target.closest('#prevCard')){ci=(ci-1+cards.length)%cards.length;flipped=false;showCard()}if(e.target.closest('#nextCard')){ci=(ci+1)%cards.length;flipped=false;showCard()}if(e.target.closest('[data-restart-quiz]'))go('Quiz arena')});
 $('#content').addEventListener('click',e=>{if(e.target.closest('#addWord')||e.target.closest('#addFlashcard'))alert('Adding study content is locked until admin authorization is connected.');});
-$('#content').addEventListener('click',async e=>{const download=e.target.closest('[data-download-file]');if(download){const id=download.dataset.downloadFile;try{const file=await getResourceFile(id);if(!file){alert('This attachment is not available in this browser.');return}const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name||'rex-hub-resource';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(err){alert('Could not retrieve this attachment.')}}const remove=e.target.closest('[data-delete-note]');if(remove){const id=Number(remove.dataset.deleteNote);if(!confirm('Remove this resource from this browser?'))return;notes=notes.filter(n=>n.id!==id);await removeResourceFile(id);save();renderNotes($('#noteSearch')?.value||'')}});
+$('#content').addEventListener('click',async e=>{
+ const download=e.target.closest('[data-download-file]');
+ if(download){try{await downloadCloudFile(download.dataset.downloadFile)}catch(err){alert(err.message||'Could not download this resource.')}}
+ const remove=e.target.closest('[data-delete-note]');
+ if(remove){try{await removeCloudResource(remove.dataset.deleteNote)}catch(err){alert(err.message||'Could not delete this resource.')}}
+ const approveResource=e.target.closest('[data-moderate-resource]');
+ if(approveResource){try{await moderateItem('study_resources',approveResource.dataset.id,approveResource.dataset.moderateResource==='approve'?'approved':'rejected')}catch(err){alert(err.message)}}
+ const approveContent=e.target.closest('[data-moderate-content]');
+ if(approveContent){try{await moderateItem('community_content',approveContent.dataset.id,approveContent.dataset.moderateContent==='approve'?'approved':'rejected')}catch(err){alert(err.message)}}
+});
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('#userlabel').textContent=username;render();bootAuth();
 </script></body></html>
