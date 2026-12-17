@@ -17,17 +17,133 @@
 .mobilemenu{display:none}
 @media(max-width:900px){.sidebar{width:215px}.main{margin-left:215px}.content{padding:27px 22px}.topbar{padding:0 22px}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:650px){.sidebar{transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.mobilemenu{display:inline-block}.topbar{padding:0 15px;height:60px}.content{padding:23px 15px}.search{width:48vw}.heading{flex-direction:column}.heading h1{font-size:23px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.grid{grid-template-columns:1fr}.hero{padding:23px 19px}.hero h2{font-size:22px}}
+
+.auth-gate{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 80% 0,#30275e 0,transparent 45%),#080d1b;display:grid;place-items:center;padding:20px}
+.auth-card{width:min(460px,100%);border:1px solid #3a4565;border-radius:18px;background:#111a2d;padding:26px;box-shadow:0 24px 80px #0009}
+.auth-brand{font:800 23px Manrope;letter-spacing:1.5px;margin-bottom:8px}.auth-brand span{color:#a891ff}
+.auth-copy{color:#9aa8c1;font-size:12px;line-height:1.65;margin:0 0 19px}
+.auth-tabs{display:flex;gap:8px;margin-bottom:17px}.auth-tabs button{flex:1}
+.auth-tabs button.active{background:#30275a;border-color:#8471d4;color:#fff}
+.auth-message{min-height:18px;margin:11px 0;color:#bbaeff;font-size:11px;line-height:1.5}
+.auth-small{color:#8190ab;font-size:10px;line-height:1.55;margin-top:14px}
+.auth-gate .formfield{margin-bottom:12px}.auth-gate .field{width:100%;padding:12px}
+.admin-section{border:1px solid #3a4562;border-radius:12px;padding:16px;margin:14px 0;background:#121c30}
+.admin-section h3{margin:0 0 9px;font:700 13px Manrope}.admin-section p{font-size:10px;color:#91a0bb;line-height:1.5}
+.review-item{border:1px solid #303d58;border-radius:10px;padding:12px;margin:9px 0;background:#151f33}
+.review-item b{font-size:11px}.review-item p{font-size:10px;color:#9ba9c1;line-height:1.5}
+.admin-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 </style></head>
-<body><div class="app">
+<body><div id="authGate" class="auth-gate">
+  <div class="auth-card">
+    <div class="auth-brand">REX<span>HUB</span></div>
+    <div class="eyebrow">CAMBRIDGE STUDY SPACE</div>
+    <h1 id="authTitle" style="font:800 23px Manrope;margin:13px 0 7px">Welcome to Rex Hub</h1>
+    <p class="auth-copy" id="authDescription">Sign in to access shared notes, revision tools and your study space.</p>
+    <div class="auth-tabs"><button class="btn active" id="authSignInTab" type="button">Sign in</button><button class="btn ghost" id="authSignUpTab" type="button">Create account</button></div>
+    <form id="authForm">
+      <div class="formfield hidden" id="authNameField"><label for="authName">Display name</label><input class="field" id="authName" maxlength="60" autocomplete="name" placeholder="Your name"></div>
+      <div class="formfield"><label for="authEmail">Email address</label><input class="field" id="authEmail" type="email" maxlength="254" autocomplete="email" required placeholder="you@example.com"></div>
+      <div class="formfield"><label for="authPassword">Password</label><input class="field" id="authPassword" type="password" minlength="8" autocomplete="current-password" required placeholder="At least 8 characters"></div>
+      <button class="btn primary" id="authSubmit" type="submit" style="width:100%;padding:12px">Sign in</button>
+    </form>
+    <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
+    <button class="btn ghost" id="forgotPassword" type="button" style="border:0;padding:5px 0">Forgot password?</button>
+    <div class="auth-small">Your account is private. Shared study resources are visible only to signed-in students, and new contributions are reviewed before publishing.</div>
+  </div>
+</div><div class="app hidden">
 <aside class="sidebar" id="sidebar"><div class="brand"><div class="logo">R</div><div><b>REX<span>HUB</span></b><small>CAMBRIDGE STUDY SPACE</small></div></div><div class="workspace"><i class="dot"></i> Student workspace</div>
 <div class="navlabel">WORKSPACE</div>
 <button class="navbtn active" data-page="Overview"><span class="ico">▦</span> Overview</button><button class="navbtn" data-page="Subjects"><span class="ico">◫</span> Subjects</button><button class="navbtn" data-page="Notes library"><span class="ico">▤</span> Notes library</button><button class="navbtn" data-page="Keyword vault"><span class="ico">⌘</span> Keyword vault</button>
 <div class="navlabel">PRACTICE</div><button class="navbtn" data-page="Quiz arena"><span class="ico">◈</span> Quiz arena</button><button class="navbtn" data-page="Flashcards"><span class="ico">▣</span> Flashcards</button><button class="navbtn" data-page="Study planner"><span class="ico">▦</span> Study planner</button>
 <div class="navlabel">CONNECT</div><button class="navbtn" data-page="Community"><span class="ico">◎</span> Community</button>
-<div class="sidebar-bottom"><div class="navlabel">YOUR SPACE</div><button class="navbtn" data-page="Settings"><span class="ico">⚙</span> Settings</button><div class="user"><div class="avatar">S</div><div><b id="userlabel">Student</b><small>Cambridge learner</small></div></div></div></aside>
+<div class="sidebar-bottom"><div class="navlabel">YOUR SPACE</div><button class="navbtn" data-page="Settings"><span class="ico">⚙</span> Settings</button><button class="navbtn hidden" id="adminNav" data-page="Admin panel"><span class="ico">♛</span> Admin panel</button><div class="user"><div class="avatar">S</div><div><b id="userlabel">Student</b><small>Cambridge learner</small></div></div></div></aside>
 <main class="main"><header class="topbar"><div><button class="btn ghost mobilemenu" id="menu">☰</button> <span class="crumb">Workspace　›　<b id="crumb">Overview</b></span></div><input class="search" id="globalSearch" placeholder="⌕  Search notes and keywords..."></header><div class="content" id="content"></div></main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+
+const SUPABASE_URL='https://ymutnoqsrsrnytuxtsqs.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_ss4QB6N7FAtMI89YkHMtCA_Cmn0jR2j';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let authMode='signin',authSession=null,currentProfile=null,canContribute=false,adminProfiles=[],contributors=[],pendingResources=[],pendingContent=[];
+function authMessage(message,isError=false){const n=$('#authMessage');if(n){n.textContent=message;n.style.color=isError?'#f09aa5':'#bbaeff'}}
+function setAuthMode(mode){
+ authMode=mode;const signup=mode==='signup';
+ $('#authTitle').textContent=signup?'Create your Rex Hub account':'Welcome to Rex Hub';
+ $('#authDescription').textContent=signup?'Create a student account to join the shared learning space.':'Sign in to access shared notes, revision tools and your study space.';
+ $('#authNameField').classList.toggle('hidden',!signup);
+ $('#authSignInTab').classList.toggle('active',!signup);$('#authSignInTab').classList.toggle('ghost',signup);
+ $('#authSignUpTab').classList.toggle('active',signup);$('#authSignUpTab').classList.toggle('ghost',!signup);
+ $('#authSubmit').textContent=signup?'Create account':'Sign in';
+ $('#forgotPassword').classList.toggle('hidden',signup);
+ authMessage('');
+}
+$('#authSignInTab').onclick=()=>setAuthMode('signin');
+$('#authSignUpTab').onclick=()=>setAuthMode('signup');
+$('#authForm').addEventListener('submit',async e=>{
+ e.preventDefault();const email=$('#authEmail').value.trim(),password=$('#authPassword').value;
+ const button=$('#authSubmit');button.disabled=true;authMessage(authMode==='signup'?'Creating your account…':'Signing you in…');
+ try{
+  let result;
+  if(authMode==='signup'){
+   const displayName=$('#authName').value.trim()||'Student';
+   result=await sb.auth.signUp({email,password,options:{data:{display_name:displayName},emailRedirectTo:location.origin+location.pathname}});
+   if(!result.error&&!result.data.session)authMessage('Check your email for the confirmation link. After confirming, return here and sign in.');
+  }else result=await sb.auth.signInWithPassword({email,password});
+  if(result.error)throw result.error;
+  if(result.data.session)await enterWorkspace(result.data.session);
+ }catch(err){authMessage(err.message||'Authentication failed. Please try again.',true)}
+ finally{button.disabled=false}
+});
+$('#forgotPassword').onclick=async()=>{
+ const email=$('#authEmail').value.trim();if(!email){authMessage('Enter your email address first.',true);return}
+ try{const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;authMessage('Password reset instructions have been sent, if the account exists.')}
+ catch(err){authMessage(err.message||'Could not send reset email.',true)}
+};
+async function loadCloudData(){
+ const {data:resourceData,error:resourceError}=await sb.from('study_resources').select('*').order('created_at',{ascending:false});
+ if(resourceError)throw resourceError;
+ notes=(resourceData||[]).map(r=>({id:r.id,title:r.title,subject:r.subject,stage:r.stage,chapter:r.chapter,desc:r.description||'',author:r.owner_id===authSession.user.id?'You':'Rex Hub member',storage_path:r.storage_path,moderation_status:r.moderation_status}));
+ const {data:contentData,error:contentError}=await sb.from('community_content').select('*').order('created_at',{ascending:false});
+ if(contentError)throw contentError;
+ const published=(contentData||[]).filter(r=>r.moderation_status==='approved'||r.owner_id===authSession.user.id||currentProfile.role==='admin');
+ const keywordRows=published.filter(r=>r.content_type==='keyword'&&r.moderation_status==='approved'||r.content_type==='keyword'&&r.owner_id===authSession.user.id||r.content_type==='keyword'&&currentProfile.role==='admin');
+ const flashRows=published.filter(r=>r.content_type==='flashcard'&&r.moderation_status==='approved'||r.content_type==='flashcard'&&r.owner_id===authSession.user.id||r.content_type==='flashcard'&&currentProfile.role==='admin');
+ const quizRows=published.filter(r=>r.content_type==='quiz'&&r.moderation_status==='approved');
+ if(keywordRows.length)words=keywordRows.map(r=>[r.title,r.content.subject||'General',r.content.definition||'',r.content.example||'']);
+ if(flashRows.length)cards=flashRows.map(r=>[r.content.front||r.title,r.content.back||'',r.content.subject||'General']);
+ if(quizRows.length)questions=quizRows.map(r=>[r.content.question||r.title,r.content.options||[],Number(r.content.correctIndex)||0,r.content.explanation||'']);
+ const permission=await sb.from('content_permissions').select('can_contribute').eq('user_id',authSession.user.id).maybeSingle();
+ canContribute=currentProfile.role==='admin'||!!permission.data?.can_contribute;
+}
+async function enterWorkspace(session){
+ if(!session?.user)return;authSession=session;
+ $('#authGate').classList.add('hidden');
+ try{
+  const {data:profile,error}=await sb.from('profiles').select('id,display_name,role').eq('id',session.user.id).single();
+  if(error)throw error;currentProfile=profile;username=profile.display_name||'Student';
+  await loadCloudData();
+  $('#userlabel').textContent=username+ (currentProfile.role==='admin'?' · Admin':'');
+  $('#adminNav').classList.toggle('hidden',currentProfile.role!=='admin');
+  $('.workspace').innerHTML='<i class="dot"></i> '+(currentProfile.role==='admin'?'Administrator workspace':'Student workspace');
+  $('.app').classList.remove('hidden');go('Overview');
+ }catch(err){$('#authGate').classList.remove('hidden');authMessage('Could not load your student profile: '+(err.message||'Please try again.'),true)}
+}
+function showAuth(){
+ authSession=null;currentProfile=null;canContribute=false;
+ $('.app').classList.add('hidden');$('#authGate').classList.remove('hidden');setAuthMode('signin');
+}
+sb.auth.onAuthStateChange((event,session)=>{
+ if(session){Promise.resolve().then(()=>enterWorkspace(session))}
+ else if(event==='SIGNED_OUT')showAuth();
+});
+async function bootAuth(){
+ const {data,error}=await sb.auth.getSession();
+ if(error){showAuth();authMessage(error.message,true);return}
+ if(data.session)await enterWorkspace(data.session);else showAuth();
+}
+async function refreshCloud(){await loadCloudData();render()}
+
+const $=s=>document.querySelector(s), $=s=>[...document.querySelectorAll(s)];
 const subjects=['Mathematics','Biology','Physics','Chemistry','English','Global Perspectives','French','Computing','Telugu'];
 let page='Overview',selectedSubject=null,notes=JSON.parse(localStorage.getItem('rex_notes')||'null')||[
 {id:1,title:'Cell structure & organisation',subject:'Biology',stage:'Stage 9',chapter:'Cells',desc:'Organelles, specialised cells, microscopy and levels of organisation.',author:'Rex Hub Team'},
@@ -112,5 +228,5 @@ $('#content').addEventListener('click',e=>{if(e.target.closest('#next'))advanceQ
 $('#content').addEventListener('click',e=>{if(e.target.closest('#addWord')||e.target.closest('#addFlashcard'))alert('Adding study content is locked until admin authorization is connected.');});
 $('#content').addEventListener('click',async e=>{const download=e.target.closest('[data-download-file]');if(download){const id=download.dataset.downloadFile;try{const file=await getResourceFile(id);if(!file){alert('This attachment is not available in this browser.');return}const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name||'rex-hub-resource';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}catch(err){alert('Could not retrieve this attachment.')}}const remove=e.target.closest('[data-delete-note]');if(remove){const id=Number(remove.dataset.deleteNote);if(!confirm('Remove this resource from this browser?'))return;notes=notes.filter(n=>n.id!==id);await removeResourceFile(id);save();renderNotes($('#noteSearch')?.value||'')}});
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('#userlabel').textContent=username;render();
+$('#userlabel').textContent=username;render();bootAuth();
 </script></body></html>
