@@ -1,4 +1,5 @@
 name: Deploy REX HUB to GitHub Pages
+# Clean deployment after restoring the page interaction selectors.
 
 on:
   push:
