@@ -179,7 +179,7 @@ async function submitResource(form){
 async function downloadCloudFile(resourceId){
  const record=notes.find(n=>String(n.id)===String(resourceId));
  if(!record?.storage_path){alert('No attachment is linked to this resource.');return}
- const {data,error}=await sb.storage.from('rex-hub-resources').createSignedUrl(record.storage_path,90);
+ const {data,error}=await sb.storage.from('rex-hub-resources').createSignedUrl(record.storage_path,900);
  if(error)throw error;
  const link=document.createElement('a');link.href=data.signedUrl;link.target='_blank';link.rel='noopener';link.click();
 }
@@ -335,13 +335,13 @@ $('#globalSearch').addEventListener('input',e=>{if(page!=='Notes library')go('No
 function heading(k,t,d,act=''){return '<div class="heading"><div><div class="eyebrow">'+k+'</div><h1>'+t+'</h1><p>'+d+'</p></div>'+act+'</div>'}
 function render(){let c=$('#content');if(page==='Overview'){c.innerHTML=heading('OPEN LEARNING SPACE',currentProfile?'Welcome back, '+username+' ✦':'Welcome to REX HUB','Study notes, explore subjects and practise freely. No account is needed.','<span class="tag">FREE PUBLIC ACCESS</span>')+
 '<section class="hero"><span class="tag">✦ YOUR NEXT BIG STEP</span><h2>Learn with purpose.<br><span>Grow with confidence.</span></h2><p>Your notes, revision and practice tools are all in one place. Build good habits, one focused session at a time.</p><button class="btn primary" data-go="Notes library">Explore notes　↗</button></section>'+
-'<div class="stats"><div class="stat"><div class="label">STUDY RESOURCES</div><strong>'+notes.length+'</strong><small>Available in this browser</small></div><div class="stat"><div class="label">KEYWORDS</div><strong>'+words.length+'</strong><small>Ready for revision</small></div><div class="stat"><div class="label">TASKS COMPLETED</div><strong>'+tasks.filter(t=>t.done).length+'</strong><small>Keep making progress</small></div><div class="stat"><div class="label">FLASHCARDS</div><strong>'+cards.length+'</strong><small>Active recall deck</small></div></div>'+
+'<div class="stats"><div class="stat"><div class="label">STUDY RESOURCES</div><strong>'+notes.length+'</strong><small>Shared learning library</small></div><div class="stat"><div class="label">KEYWORDS</div><strong>'+words.length+'</strong><small>Ready for revision</small></div><div class="stat"><div class="label">TASKS COMPLETED</div><strong>'+tasks.filter(t=>t.done).length+'</strong><small>Keep making progress</small></div><div class="stat"><div class="label">FLASHCARDS</div><strong>'+cards.length+'</strong><small>Active recall deck</small></div></div>'+
 '<div class="sectionhead"><h3>Recently added resources</h3><button class="btn ghost" data-go="Notes library">View library →</button></div>'+notes.slice(0,3).map(n=>resource(n)).join('')+
 '<p class="footer-note">REX HUB is an independent student learning project. Cambridge is a registered trademark of Cambridge University Press & Assessment; this project is not affiliated with or endorsed by Cambridge.</p>';
 wireGo();}
 else if(page==='Subjects'){renderSubjectsPage(c);}
 else if(page==='Notes library'){
- c.innerHTML=heading('RESOURCE LIBRARY','Notes library','Browse approved study resources. No sign-in required.',canContribute?'<span class="tag">CONTRIBUTOR ACCESS</span>':'<span class="tag">STUDENT VIEW</span>')+
+ c.innerHTML=heading('RESOURCE LIBRARY','Notes library','Browse approved study resources. No sign-in required.',canContribute?'<span class="tag">CONTRIBUTOR ACCESS</span>':'<span class="tag">PUBLIC VIEW</span>')+
  (canContribute?noteSubmissionForm():'')+
  '<div class="toolrow"><input class="field" id="noteSearch" placeholder="Search title, topic or chapter..."><select class="field" id="subjectFilter"><option>All subjects</option>'+subjects.map(s=>'<option>'+s+'</option>').join('')+'</select></div><div id="noteResults"></div>';
  $('#noteSearch').oninput=e=>renderNotes(e.target.value);$('#subjectFilter').onchange=()=>renderNotes($('#noteSearch').value);renderNotes();
