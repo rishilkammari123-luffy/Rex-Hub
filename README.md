@@ -1,15 +1,17 @@
 # REX HUB — Cambridge Study Space
 
-A responsive, dark-mode study dashboard for Cambridge learners. The current version is a static website, so it can be opened directly in a browser without installing packages.
+A responsive, dark-mode study dashboard for Cambridge learners.
 
 ## Features in this version
-- Overview dashboard with learning stats
-- Notes library with keyword search, subject filters and add-resource form
-- Keyword vault with definitions and examples
-- Interactive quiz with answer feedback and score
-- Flashcards with flip and navigation controls
+- Overview dashboard with resource, keyword, flashcard and planner stats
+- Notes library with search, subject filtering, resource details and attached files
+- Local attachment storage using IndexedDB; PDF, Word, image and text files up to 20 MB
+- Download and remove controls for resources created by the current browser user
+- Keyword vault with editable, student-created terms, definitions and examples
+- Interactive sample quiz with answer feedback and score
+- Flashcard studio with custom question/answer cards and flip navigation
 - Study planner with saved tasks and completion tracking
-- Community guidelines and display-name settings
+- Display-name settings and community sharing guidelines
 - Responsive purple, blue and navy design
 
 ## Run locally
@@ -22,7 +24,7 @@ Open `index.html` in a modern browser. No build step or package installation is 
 4. After the workflow succeeds, the Pages URL appears in **Settings → Pages**.
 
 ## Current limitations
-This is the first front-end version. Notes and planner tasks are stored in the current browser using local storage; they are not shared between students or devices. The add-resource form currently saves resource details only—it does not upload the selected file. Student sign-in, cloud database, real file storage, moderation, and production privacy controls still need to be implemented before student-wide use.
+This is a front-end prototype. Notes, glossary entries, flashcards and planner tasks are stored in the current browser only. Attached files use IndexedDB in the current browser. These resources are **not shared between students or devices**. Student sign-in, a shared cloud database, cloud file storage, moderation, and production privacy controls still need to be implemented before student-wide use.
 
 Do not enter sensitive personal information. Share only material you created or are permitted to distribute.
 
