@@ -108,7 +108,7 @@ async function loadCloudData(){
  const isAdmin=currentProfile?.role==='admin';
  const visibleResources=(resourceData||[]).filter(r=>r.moderation_status==='approved'||isAdmin||(viewerId&&r.owner_id===viewerId));
  notes=visibleResources.map(r=>({id:r.id,title:r.title,subject:r.subject,stage:r.stage,chapter:r.chapter,desc:r.description||'',author:viewerId&&r.owner_id===viewerId?'You':'Rex Hub member',storage_path:r.storage_path,fileName:r.storage_path?r.storage_path.split('/').pop():'',moderation_status:r.moderation_status}));
- const {data:contentData,error:contentError}=await sb.from('community_content').select('*').eq('moderation_status','approved').order('created_at',{ascending:false});
+ const {data:contentData,error:contentError}=await sb.from('community_content').select('id,content_type,title,content,moderation_status,created_at,updated_at').eq('moderation_status','approved').order('created_at',{ascending:false});
  if(contentError)throw contentError;
  const keywordRows=(contentData||[]).filter(r=>r.content_type==='keyword');
  const flashRows=(contentData||[]).filter(r=>r.content_type==='flashcard');
