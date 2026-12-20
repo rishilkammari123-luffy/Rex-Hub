@@ -395,13 +395,20 @@ else if(page==='Settings'){
 }
 function renderSubjectsPage(c){
   const scienceSubjects=['Biology','Physics','Chemistry'];
+  const subjectCards=[
+    {name:'Mathematics',icon:'📐',tag:'CORE SUBJECT',description:'Algebra, number, geometry, statistics and problem-solving.'},
+    {name:'English',icon:'📖',tag:'CORE SUBJECT',description:'Reading comprehension, writer’s effect, grammar and writing skills.'},
+    {name:'Global Perspectives',icon:'🌍',tag:'HUMANITIES',description:'Research global issues, compare perspectives and evaluate evidence.'},
+    {name:'French',icon:'🇫🇷',tag:'LANGUAGE',description:'Build vocabulary, grammar, speaking, listening and writing skills.'},
+    {name:'Computing',icon:'💻',tag:'DIGITAL SKILLS',description:'Explore algorithms, programming, data, networks and computer systems.'},
+    {name:'Telugu',icon:'తెలు',tag:'LANGUAGE',description:'Practise Telugu reading, writing, vocabulary and grammar.'}
+  ];
   if(!selectedSubject){
-    c.innerHTML=heading('CAMBRIDGE CURRICULUM','Subject corners','Choose a learning space. Science is split into Biology, Physics and Chemistry.')+
+    c.innerHTML=heading('CAMBRIDGE CURRICULUM','Subject corners','Choose a subject to explore its approved notes and key terms.')+
     '<div class="grid">'+
-    '<section class="card"><span class="tag">THREE BRANCHES</span><h3>🔬 Science</h3><p>Explore the three main science subjects in their own dedicated spaces.</p><div class="grid" style="grid-template-columns:1fr;gap:8px;margin:15px 0">'+scienceSubjects.map(x=>'<button class="keyword" data-subject="'+x+'"><b>'+x+'</b><small>Open '+x+' corner →</small></button>').join('')+'</div><button class="btn primary" data-subject="Science">Explore all Science →</button></section>'+
-    '<section class="card"><span class="tag">CORE SUBJECT</span><h3>📐 Mathematics</h3><p>Algebra, number, geometry, statistics and problem-solving.</p><div style="margin-top:18px"><button class="btn primary" data-subject="Mathematics">Open Mathematics →</button></div></section>'+
-    '<section class="card"><span class="tag">CORE SUBJECT</span><h3>📖 English</h3><p>Reading comprehension, writer’s effect, grammar and writing skills.</p><div style="margin-top:18px"><button class="btn primary" data-subject="English">Open English →</button></div></section>'+
-    '</div><p class="footer-note">Each subject corner filters the notes and keywords catalogue. More Cambridge subjects can be added later.</p>';
+    '<section class="card"><span class="tag">THREE BRANCHES</span><h3>🔬 Science</h3><p>Explore Biology, Physics and Chemistry in their own dedicated spaces.</p><div class="grid" style="grid-template-columns:1fr;gap:8px;margin:15px 0">'+scienceSubjects.map(x=>'<button class="keyword" data-subject="'+x+'"><b>'+x+'</b><small>Open '+x+' corner →</small></button>').join('')+'</div><button class="btn primary" data-subject="Science">Explore all Science →</button></section>'+
+    subjectCards.map(x=>'<section class="card"><span class="tag">'+x.tag+'</span><h3>'+x.icon+' '+x.name+'</h3><p>'+x.description+'</p><div style="margin-top:18px"><button class="btn primary" data-subject="'+x.name+'">Open '+x.name+' →</button></div></section>').join('')+
+    '</div><p class="footer-note">Each subject corner filters the approved notes and keyword catalogue. New resources appear here after the owner administrator publishes them.</p>';
     return;
   }
   const isScience=selectedSubject==='Science';
@@ -415,10 +422,21 @@ function renderSubjectsPage(c){
       (relevantNotes.length?'<div class="resource-list">'+relevantNotes.map(resource).join('')+'</div>':'<div class="empty">No approved Science resources yet.</div>');
     return;
   }
-  const description=selectedSubject==='Mathematics'?'Algebra, number, geometry, statistics and problem-solving.':'Reading comprehension, writer’s effect, language analysis and writing skills.';
+  const descriptions={
+    'Mathematics':'Algebra, number, geometry, statistics and problem-solving.',
+    'English':'Reading comprehension, writer’s effect, grammar and writing skills.',
+    'Biology':'Living organisms, cells, human systems and ecosystems.',
+    'Physics':'Forces, energy, waves, electricity and matter.',
+    'Chemistry':'Atoms, elements, compounds, reactions and materials.',
+    'Global Perspectives':'Investigate global issues, evaluate sources and compare different perspectives.',
+    'French':'French vocabulary, grammar, reading, listening, speaking and writing.',
+    'Computing':'Algorithms, programming, data representation, networks and computer systems.',
+    'Telugu':'Telugu reading, writing, vocabulary, grammar and language practice.'
+  };
+  const description=descriptions[selectedSubject]||'Explore approved notes and key terms for '+selectedSubject+'.';
   c.innerHTML=heading('SUBJECT CORNER',selectedSubject,description,'<button class="btn ghost" data-subject-back>← All subjects</button>')+
     '<div class="sectionhead"><h3>Approved notes</h3><span class="muted">'+relevantNotes.length+' resources</span></div>'+
-    (relevantNotes.length?'<div class="resource-list">'+relevantNotes.map(resource).join('')+'</div>':'<div class="empty">No approved '+escapeHTML(selectedSubject)+' resources yet.</div>')+
+    (relevantNotes.length?'<div class="resource-list">'+relevantNotes.map(resource).join('')+'</div>':'<div class="empty">No approved '+escapeHTML(selectedSubject)+' resources yet. New material will appear here after it is published.</div>')+
     '<div class="sectionhead"><h3>Key terms</h3><span class="muted">'+relevantWords.length+' keywords</span></div>'+
     (relevantWords.length?'<div class="grid">'+relevantWords.map(w=>'<div class="keyword"><b>'+escapeHTML(w[0])+'</b><small>'+escapeHTML(w[2])+'</small></div>').join('')+'</div>':'<div class="empty">No keywords have been published for this subject yet.</div>');
 }
