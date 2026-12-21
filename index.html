@@ -199,7 +199,7 @@ async function submitResource(form){
  if(error){if(storagePath)await sb.storage.from('rex-hub-resources').remove([storagePath]);throw error}
  await refreshCloud();alert(currentProfile.role==='admin'?'Resource published.':'Resource submitted for admin approval.');
 }
-async function downloadCloudFile(resourceId){
+async function viewCloudFile(resourceId){
  const record=notes.find(n=>String(n.id)===String(resourceId));
  if(!record?.storage_path){alert('No attachment is linked to this resource.');return}
  const {data,error}=await sb.storage.from('rex-hub-resources').createSignedUrl(record.storage_path,900);
@@ -469,7 +469,7 @@ function renderSubjectsPage(c){
 function resource(n){
  const state=n.moderation_status&&n.moderation_status!=='approved'?' · '+n.moderation_status.toUpperCase():'';
  const canRemove=currentProfile?.role==='admin'||(n.author==='You'&&['pending','rejected'].includes(n.moderation_status));
- return '<div class="resource"><div class="fileico">'+(n.isTypedNote?'✎':(n.fileName?'📎':'▤'))+'</div><div style="min-width:0"><b>'+escapeHTML(n.title)+'</b><small>'+escapeHTML(n.subject)+' · '+escapeHTML(n.stage)+' · '+escapeHTML(n.chapter)+' · By '+escapeHTML(n.author)+state+(n.isTypedNote?' · Typed note':(n.fileName?' · '+escapeHTML(n.fileName):''))+'</small></div><div class="resource-actions">'+(n.isTypedNote?'<button class="btn ghost" data-open-note="'+escapeHTML(n.id)+'">Read note</button>':'')+(n.fileName?'<button class="btn ghost" data-download-file="'+n.id+'">Download</button>':'')+(canRemove?'<button class="btn ghost" data-delete-note="'+escapeHTML(n.id)+'">Remove</button>':'')+'</div></div>'
+ return '<div class="resource"><div class="fileico">'+(n.isTypedNote?'✎':(n.fileName?'📎':'▤'))+'</div><div style="min-width:0"><b>'+escapeHTML(n.title)+'</b><small>'+escapeHTML(n.subject)+' · '+escapeHTML(n.stage)+' · '+escapeHTML(n.chapter)+' · By '+escapeHTML(n.author)+state+(n.isTypedNote?' · Typed note':(n.fileName?' · '+escapeHTML(n.fileName):''))+'</small></div><div class="resource-actions">'+(n.isTypedNote?'<button class="btn ghost" data-open-note="'+escapeHTML(n.id)+'">Read note</button>':'')+(n.fileName?'<button class="btn ghost" data-view-file="'+n.id+'">View</button>':'')+(canRemove?'<button class="btn ghost" data-delete-note="'+escapeHTML(n.id)+'">Remove</button>':'')+'</div></div>'
 }
 function renderNotes(q=''){let f=notes.filter(n=>(($('#subjectFilter')?.value||'All subjects')==='All subjects'||n.subject===$('#subjectFilter').value)&&(n.title+' '+n.subject+' '+n.chapter+' '+n.desc).toLowerCase().includes(q.toLowerCase()));$('#noteResults').innerHTML='<div class="detail hidden" id="noteReader" style="margin-bottom:14px"><div class="row"><span class="tag">READING NOTE</span><button class="btn ghost" type="button" id="closeNoteReader">Close</button></div><h2 id="noteReaderTitle"></h2><p class="muted" id="noteReaderMeta"></p><div id="noteReaderBody" style="white-space:pre-wrap;line-height:1.8;color:#dce4f4"></div></div>'+(f.length?'<div class="resource-list">'+f.map(resource).join('')+'</div>':'<div class="empty">No matching approved resources found.</div>')}
 function addNoteDialog(){alert('Adding shared study resources is disabled until secure sign-in and admin authorization are connected.');}
@@ -481,8 +481,8 @@ function showCard(){if(!cards.length){$('#cardCount').textContent='0 cards';$('#
 $('#content').addEventListener('click',e=>{if(e.target.closest('#next'))advanceQuiz();if(e.target.closest('#flashCard')){flipped=!flipped;showCard()}if(e.target.closest('#prevCard')){ci=(ci-1+cards.length)%cards.length;flipped=false;showCard()}if(e.target.closest('#nextCard')){ci=(ci+1)%cards.length;flipped=false;showCard()}if(e.target.closest('[data-restart-quiz]'))go('Quiz arena')});
 $('#content').addEventListener('click',e=>{if(e.target.closest('#addWord')||e.target.closest('#addFlashcard'))alert('Adding study content is locked until admin authorization is connected.');});
 $('#content').addEventListener('click',async e=>{
- const download=e.target.closest('[data-download-file]');
- if(download){try{await downloadCloudFile(download.dataset.downloadFile)}catch(err){alert(err.message||'Could not download this resource.')}}
+ const view=e.target.closest('[data-view-file]');
+ if(view){try{await viewCloudFile(view.dataset.viewFile)}catch(err){alert(err.message||'Could not download this resource.')}}
  const openNote=e.target.closest('[data-open-note]');
  if(openNote){const note=notes.find(n=>n.isTypedNote&&String(n.id)===String(openNote.dataset.openNote));if(note){let reader=$('#noteReader');if(!reader){reader=document.createElement('section');reader.id='noteReader';reader.className='detail hidden';reader.style.marginBottom='14px';reader.innerHTML='<div class="row"><span class="tag">READING NOTE</span><button class="btn ghost" type="button" id="closeNoteReader">Close</button></div><h2 id="noteReaderTitle"></h2><p class="muted" id="noteReaderMeta"></p><div id="noteReaderBody" style="white-space:pre-wrap;line-height:1.8;color:#dce4f4"></div>';$('#content').prepend(reader);}reader.classList.remove('hidden');$('#noteReaderTitle').textContent=note.title;$('#noteReaderMeta').textContent=note.subject+' · '+note.stage+' · '+note.chapter+' · By '+note.author;$('#noteReaderBody').textContent=note.desc;reader.scrollIntoView({behavior:'smooth',block:'start'});}}
  if(e.target.closest('#closeNoteReader'))$('#noteReader')?.classList.add('hidden');
