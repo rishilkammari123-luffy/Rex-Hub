@@ -431,8 +431,8 @@ else if(page==='Flashcards'){
 
 else if(page==='Admin panel'){renderAdminPanel().catch(err=>{$('#content').innerHTML='<div class="empty">Could not load admin tools: '+escapeHTML(err.message)+'</div>'})}
 else if(page==='Reading settings'){
- c.innerHTML=heading('MAKE IT COMFORTABLE','Reading settings','Choose a font and text size that are easiest for you to read.')+
- '<div class="panel" style="padding:22px;max-width:720px"><div class="formfield"><label for="readingFont">Font style</label><select class="field" id="readingFont"><option value="classic">Classic — DM Sans + Manrope</option><option value="atkinson">Atkinson Hyperlegible</option><option value="lexend">Lexend</option></select></div><div class="formfield"><label for="readingSize">Text size</label><select class="field" id="readingSize"><option value="1">Comfortable</option><option value="1.12">Large</option><option value="1.24">Extra large</option></select></div><div class="reading-preview"><span class="eyebrow">LIVE PREVIEW</span><h2>Clear notes. Better learning.</h2><p>The quick brown fox jumps over the lazy dog. Read a sample paragraph here to see how your chosen font and text size look.</p></div><p class="footer-note">Your choices are saved on this device and apply across REX HUB, including subject corners, notes, quizzes and flashcards. You can change them any time.</p><button class="btn ghost" type="button" id="resetReadingSettings">Reset to default</button></div>';
+ c.innerHTML=heading('MAKE IT COMFORTABLE','Reading settings','Choose separate fonts for page titles and reading text.')+
+ '<div class="panel" style="padding:22px;max-width:720px"><div class="formgrid"><div class="formfield"><label for="titleFont">Title font</label><select class="field" id="titleFont"><option value="manrope">Manrope</option><option value="dm-sans">DM Sans</option><option value="atkinson">Atkinson Hyperlegible</option><option value="lexend">Lexend</option></select></div><div class="formfield"><label for="bodyFont">Body font</label><select class="field" id="bodyFont"><option value="dm-sans">DM Sans</option><option value="atkinson">Atkinson Hyperlegible</option><option value="lexend">Lexend</option><option value="manrope">Manrope</option></select></div></div><div class="formfield"><label for="readingSize">Text size</label><select class="field" id="readingSize"><option value="1">Comfortable</option><option value="1.12">Large</option><option value="1.24">Extra large</option></select></div><div class="reading-preview"><span class="eyebrow">LIVE PREVIEW</span><h2 id="readingPreviewTitle">Clear notes. Better learning.</h2><p id="readingPreviewBody">The quick brown fox jumps over the lazy dog. Your title font and body font can now be selected independently.</p></div><p class="footer-note">Title and body fonts are saved separately on this device and apply across REX HUB. You can change them any time.</p><button class="btn ghost" type="button" id="resetReadingSettings">Reset to default</button></div>';
  bindReadingSettings();
 }
 else if(page==='Settings'){
@@ -530,27 +530,41 @@ $('#content').addEventListener('click',async e=>{
  const approveContent=e.target.closest('[data-moderate-content]');
  if(approveContent){try{await moderateItem('community_content',approveContent.dataset.id,approveContent.dataset.moderateContent==='approve'?'approved':'rejected')}catch(err){alert(err.message)}}
 });
-function applyReadingSettings(){
- const fonts={
-  classic:{body:"'DM Sans',sans-serif",heading:"'Manrope',sans-serif"},
-  atkinson:{body:"'Atkinson Hyperlegible',sans-serif",heading:"'Atkinson Hyperlegible',sans-serif"},
-  lexend:{body:"'Lexend',sans-serif",heading:"'Lexend',sans-serif"}
+function getReadingFonts(){
+ return {
+  'dm-sans':"'DM Sans',sans-serif",
+  manrope:"'Manrope',sans-serif",
+  atkinson:"'Atkinson Hyperlegible',sans-serif",
+  lexend:"'Lexend',sans-serif"
  };
- const choice=localStorage.getItem('rex_reading_font')||'classic';
+}
+function applyReadingSettings(){
+ const fonts=getReadingFonts();
+ const oldChoice=localStorage.getItem('rex_reading_font')||'classic';
+ const legacy={classic:{title:'manrope',body:'dm-sans'},atkinson:{title:'atkinson',body:'atkinson'},lexend:{title:'lexend',body:'lexend'}};
+ const oldPreset=legacy[oldChoice]||legacy.classic;
+ const titleChoice=localStorage.getItem('rex_title_font')||oldPreset.title;
+ const bodyChoice=localStorage.getItem('rex_body_font')||oldPreset.body;
  const size=localStorage.getItem('rex_reading_size')||'1';
- const preset=fonts[choice]||fonts.classic;
- const scale=['1','1.12','1.24'].includes(size)?size:'1';
- document.documentElement.style.setProperty('--reading-font-body',preset.body);
- document.documentElement.style.setProperty('--reading-font-heading',preset.heading);
- document.documentElement.style.setProperty('--reading-scale',scale);
+ document.documentElement.style.setProperty('--reading-font-body',fonts[bodyChoice]||fonts['dm-sans']);
+ document.documentElement.style.setProperty('--reading-font-heading',fonts[titleChoice]||fonts.manrope);
+ document.documentElement.style.setProperty('--reading-scale',['1','1.12','1.24'].includes(size)?size:'1');
 }
 function bindReadingSettings(){
- const font=$('#readingFont'),size=$('#readingSize'),reset=$('#resetReadingSettings');
- font.value=localStorage.getItem('rex_reading_font')||'classic';
+ const title=$('#titleFont'),body=$('#bodyFont'),size=$('#readingSize'),reset=$('#resetReadingSettings');
+ const oldChoice=localStorage.getItem('rex_reading_font')||'classic';
+ const legacy={classic:{title:'manrope',body:'dm-sans'},atkinson:{title:'atkinson',body:'atkinson'},lexend:{title:'lexend',body:'lexend'}};
+ const oldPreset=legacy[oldChoice]||legacy.classic;
+ title.value=localStorage.getItem('rex_title_font')||oldPreset.title;
+ body.value=localStorage.getItem('rex_body_font')||oldPreset.body;
  size.value=localStorage.getItem('rex_reading_size')||'1';
- font.onchange=()=>{localStorage.setItem('rex_reading_font',font.value);applyReadingSettings()};
+ title.onchange=()=>{localStorage.setItem('rex_title_font',title.value);applyReadingSettings()};
+ body.onchange=()=>{localStorage.setItem('rex_body_font',body.value);applyReadingSettings()};
  size.onchange=()=>{localStorage.setItem('rex_reading_size',size.value);applyReadingSettings()};
- reset.onclick=()=>{localStorage.removeItem('rex_reading_font');localStorage.removeItem('rex_reading_size');font.value='classic';size.value='1';applyReadingSettings()};
+ reset.onclick=()=>{
+  ['rex_reading_font','rex_title_font','rex_body_font','rex_reading_size'].forEach(k=>localStorage.removeItem(k));
+  title.value='manrope';body.value='dm-sans';size.value='1';applyReadingSettings();
+ };
  applyReadingSettings();
 }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
