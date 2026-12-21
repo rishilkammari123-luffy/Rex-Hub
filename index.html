@@ -113,7 +113,7 @@ async function loadCloudData(){
  const keywordRows=(contentData||[]).filter(r=>r.content_type==='keyword');
  const flashRows=(contentData||[]).filter(r=>r.content_type==='flashcard');
  const quizRows=(contentData||[]).filter(r=>r.content_type==='quiz');
- if(keywordRows.length)words=keywordRows.map(r=>[r.title,r.content.subject||'General',r.content.definition||'',r.content.example||'']);
+ if(keywordRows.length)words=keywordRows.map(r=>[r.title,r.content.subject||'General',r.content.definition||'',r.content.example||'',r.id]);
  if(flashRows.length)cards=flashRows.map(r=>[r.content.front||r.title,r.content.back||'',r.content.subject||'General']);
  if(quizRows.length)questions=quizRows.map(r=>[r.content.question||r.title,r.content.options||[],Number(r.content.correctIndex)||0,r.content.explanation||'']);
  canContribute=false;
@@ -216,6 +216,14 @@ async function submitCommunityContent(form){
  if(error)throw error;
  await refreshCloud();
  alert(status==='approved'?'Content published.':'Content submitted for admin approval.');
+}
+async function removeKeyword(id){
+ if(currentProfile?.role!=='admin')throw new Error('Only the owner administrator can remove published keywords.');
+ if(!confirm('Remove this keyword from the public Keyword Vault?'))return;
+ const {error}=await sb.from('community_content').delete().eq('id',id).eq('content_type','keyword');
+ if(error)throw error;
+ await refreshCloud();
+ alert('Keyword removed from the public vault.');
 }
 async function moderateItem(table,id,status){
  const {error}=await sb.from(table).update({moderation_status:status}).eq('id',id);
@@ -353,7 +361,7 @@ else if(page==='Notes library'){
 else if(page==='Keyword vault'){
  const composer=canContribute?'<form id="keywordSubmitForm" class="admin-section"><input type="hidden" name="content_type" value="keyword"><h3>Submit a keyword</h3><p>Submissions require admin approval unless you are the administrator.</p><div class="formgrid"><div class="formfield"><label>Keyword</label><input class="field" name="title" maxlength="160" required></div><div class="formfield"><label>Subject</label><input class="field" name="subject" maxlength="60" value="General"></div></div><div class="formfield"><label>Definition</label><textarea class="field" name="body" maxlength="1000" required rows="2"></textarea></div><div class="formfield"><label>Example (optional)</label><input class="field" name="extra" maxlength="500"></div><button class="btn primary">Submit keyword</button></form>':'';
  c.innerHTML=heading('KEY CONCEPTS','Keyword vault','Search important terms, definitions and examples.')+composer+
- '<div class="toolrow"><input class="field" style="flex:1" id="wordSearch" placeholder="Search keywords..."></div><div class="grid" id="wordGrid">'+words.map((w,i)=>'<button class="keyword" data-word="'+i+'"><b>'+escapeHTML(w[0])+'</b><small>'+escapeHTML(w[1])+'</small></button>').join('')+'</div><div class="detail hidden" id="wordDetail"></div>';
+ '<div class="toolrow"><input class="field" style="flex:1" id="wordSearch" placeholder="Search keywords..."></div><div class="grid" id="wordGrid">'+words.map((w,i)=>'<div class="keyword"><button type="button" data-word="'+i+'" style="display:block;width:100%;border:0;background:transparent;color:inherit;text-align:left;padding:0;cursor:pointer"><b>'+escapeHTML(w[0])+'</b><small>'+escapeHTML(w[1])+'</small></button>'+(currentProfile?.role==='admin'&&w[4]?'<button class="btn ghost" type="button" data-delete-keyword="'+escapeHTML(w[4])+'" style="margin-top:10px">Remove</button>':'')+'</div>').join('')+'</div><div class="detail hidden" id="wordDetail"></div>';
  $$('[data-word]').forEach(b=>b.onclick=()=>showWord(+b.dataset.word));
  $('#wordSearch').oninput=e=>{$$('#wordGrid .keyword').forEach(b=>b.classList.toggle('hidden',!(b.textContent+' '+words[+b.dataset.word][2]).toLowerCase().includes(e.target.value.toLowerCase())))};
  if($('#keywordSubmitForm'))$('#keywordSubmitForm').onsubmit=async e=>{e.preventDefault();try{await submitCommunityContent(e.currentTarget)}catch(err){alert(err.message)}};
@@ -459,6 +467,8 @@ $('#content').addEventListener('click',async e=>{
  if(download){try{await downloadCloudFile(download.dataset.downloadFile)}catch(err){alert(err.message||'Could not download this resource.')}}
  const remove=e.target.closest('[data-delete-note]');
  if(remove){try{await removeCloudResource(remove.dataset.deleteNote)}catch(err){alert(err.message||'Could not delete this resource.')}}
+ const removeKeywordButton=e.target.closest('[data-delete-keyword]');
+ if(removeKeywordButton){try{await removeKeyword(removeKeywordButton.dataset.deleteKeyword)}catch(err){alert(err.message||'Could not remove this keyword.')}}
  const approveResource=e.target.closest('[data-moderate-resource]');
  if(approveResource){try{await moderateItem('study_resources',approveResource.dataset.id,approveResource.dataset.moderateResource==='approve'?'approved':'rejected')}catch(err){alert(err.message)}}
  const approveContent=e.target.closest('[data-moderate-content]');
