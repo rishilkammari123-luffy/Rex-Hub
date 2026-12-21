@@ -111,30 +111,29 @@ $('#forgotPassword').onclick=async()=>{
  catch(err){authMessage(err.message||'Could not send reset email.',true)}
 };
 async function loadCloudData(){
- const resourceSelect=authSession?.user?.id?'*':'id,title,subject,stage,chapter,description,storage_path,moderation_status,created_at';
- const {data:resourceData,error:resourceError}=await sb.from('study_resources').select(resourceSelect).order('created_at',{ascending:false});
- if(resourceError)throw resourceError;
  const viewerId=authSession?.user?.id||null;
  const isAdmin=currentProfile?.role==='admin';
- const visibleResources=(resourceData||[]).filter(r=>r.moderation_status==='approved'||isAdmin||(viewerId&&r.owner_id===viewerId));
+ const resourceSelect=viewerId?'*':'id,title,subject,stage,chapter,description,storage_path,moderation_status,created_at';
+ const resourceRequest=sb.from('study_resources').select(resourceSelect).order('created_at',{ascending:false});
+ const contentRequest=sb.from('community_content').select('id,content_type,title,content,moderation_status,created_at,updated_at').eq('moderation_status','approved').order('created_at',{ascending:false});
+ const permissionRequest=viewerId?sb.from('content_permissions').select('can_contribute').eq('user_id',viewerId).maybeSingle():Promise.resolve({data:null,error:null});
+ const [resourceResult,contentResult,permissionResult]=await Promise.all([resourceRequest,contentRequest,permissionRequest]);
+ if(resourceResult.error)throw resourceResult.error;
+ if(contentResult.error)throw contentResult.error;
+ if(permissionResult.error)throw permissionResult.error;
+ const resourceData=resourceResult.data||[],contentData=contentResult.data||[],permission=permissionResult.data;
+ const visibleResources=resourceData.filter(r=>r.moderation_status==='approved'||isAdmin||(viewerId&&r.owner_id===viewerId));
  notes=visibleResources.map(r=>({id:r.id,title:r.title,subject:r.subject,stage:r.stage,chapter:r.chapter,desc:r.description||'',author:viewerId&&r.owner_id===viewerId?'You':'Rex Hub member',storage_path:r.storage_path,fileName:r.storage_path?r.storage_path.split('/').pop():'',moderation_status:r.moderation_status}));
- const {data:contentData,error:contentError}=await sb.from('community_content').select('id,content_type,title,content,moderation_status,created_at,updated_at').eq('moderation_status','approved').order('created_at',{ascending:false});
- if(contentError)throw contentError;
- const keywordRows=(contentData||[]).filter(r=>r.content_type==='keyword');
- const flashRows=(contentData||[]).filter(r=>r.content_type==='flashcard');
- const quizRows=(contentData||[]).filter(r=>r.content_type==='quiz');
+ const keywordRows=contentData.filter(r=>r.content_type==='keyword');
+ const flashRows=contentData.filter(r=>r.content_type==='flashcard');
+ const quizRows=contentData.filter(r=>r.content_type==='quiz');
  if(keywordRows.length)words=keywordRows.map(r=>[r.title,r.content.subject||'General',r.content.definition||'',r.content.example||'',r.id]);
  if(flashRows.length)cards=flashRows.map(r=>[r.content.front||r.title,r.content.back||'',r.content.subject||'General']);
  if(quizRows.length)questions=quizRows.map(r=>[r.content.question||r.title,r.content.options||[],Number(r.content.correctIndex)||0,r.content.explanation||'']);
- const noteRows=(contentData||[]).filter(r=>r.content_type==='note');
+ const noteRows=contentData.filter(r=>r.content_type==='note');
  const typedNotes=noteRows.map(r=>({id:r.id,title:r.title,subject:r.content.subject||'General',stage:r.content.stage||'Stage 9',chapter:r.content.chapter||'Typed note',desc:r.content.body||'',author:viewerId&&r.owner_id===viewerId?'You':'Rex Hub member',storage_path:null,fileName:'',moderation_status:r.moderation_status,isTypedNote:true,owner_id:r.owner_id}));
  notes=[...notes.filter(n=>!n.isTypedNote),...typedNotes];
- canContribute=false;
- if(viewerId){
-  const {data:permission,error:permissionError}=await sb.from('content_permissions').select('can_contribute').eq('user_id',viewerId).maybeSingle();
-  if(permissionError)throw permissionError;
-  canContribute=isAdmin||!!permission?.can_contribute;
- }
+ canContribute=!!viewerId&&(isAdmin||!!permission?.can_contribute);
 }
 
 async function signOutNow(){
@@ -296,24 +295,37 @@ async function renderAdminPanel(){
 
 async function enterWorkspace(session){
  if(!session?.user||enteredSessionId===session.user.id||enteringSessionId===session.user.id)return;
- authSession=session;enteringSessionId=session.user.id;
+ const userId=session.user.id;
+ authSession=session;enteringSessionId=userId;
  $('#authGate').classList.add('hidden');
  try{
-  const {data:profile,error}=await sb.from('profiles').select('id,display_name,role').eq('id',session.user.id).single();
+  const {data:profile,error}=await sb.from('profiles').select('id,display_name,role').eq('id',userId).single();
   if(error)throw error;
-  currentProfile=profile;username=profile.display_name||'Student';
-  await loadCloudData();
-  enteredSessionId=session.user.id;
-  $('#userlabel').textContent=username+(currentProfile.role==='admin'?' · Admin':'');
-  $('#adminNav').classList.toggle('hidden',currentProfile.role!=='admin');
+  currentProfile=profile;username=profile.display_name||'Student';enteredSessionId=userId;
+  $('#userlabel').textContent=username+(profile.role==='admin'?' · Admin':'');
+  $('#adminNav').classList.toggle('hidden',profile.role!=='admin');
   $('#settingsNav').classList.remove('hidden');
   $('#adminLoginOpen').classList.add('hidden');
-  $('.workspace').innerHTML='<i class="dot"></i> '+(currentProfile.role==='admin'?'Administrator workspace':'Signed-in workspace');
+  $('.workspace').innerHTML='<i class="dot"></i> '+(profile.role==='admin'?'Administrator workspace':'Signed-in workspace');
   $('.app').classList.remove('hidden');go('Overview');
+  const loadingNotice=document.createElement('div');
+  loadingNotice.className='local-note';loadingNotice.id='cloudLoadNotice';
+  loadingNotice.textContent='Signed in! Loading your study materials…';
+  $('#content').prepend(loadingNotice);
+  loadCloudData().then(()=>{
+   if(authSession?.user?.id!==userId||enteredSessionId!==userId)return;
+   $('#cloudLoadNotice')?.remove();render();
+  }).catch(err=>{
+   console.error('Study data could not be loaded:',err);
+   if(authSession?.user?.id===userId&&enteredSessionId===userId){
+    const notice=$('#cloudLoadNotice');
+    if(notice)notice.textContent='You are signed in, but some study materials could not load. Refresh the page to try again.';
+   }
+  });
  }catch(err){
   $('#authGate').classList.remove('hidden');
   authMessage('Could not load your account: '+(err.message||'Please try again.'),true);
- }finally{if(enteringSessionId===session.user.id)enteringSessionId=null}
+ }finally{if(enteringSessionId===userId)enteringSessionId=null}
 }
 function showAdminLogin(){
  setAuthMode('signin');
