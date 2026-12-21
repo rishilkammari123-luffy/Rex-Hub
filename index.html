@@ -7,7 +7,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=DM+Sans:wght@400;500;600;700&family=Lexend:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
 :root{color-scheme:dark;--bg:#090d1b;--panel:#111a2d;--panel2:#151f33;--line:#293650;--text:#edf0fa;--muted:#8d9ab5;--purple:#9b7bff;--blue:#65a8ef;--green:#55c9a2}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px 'DM Sans',sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:246px;background:#0d1425;border-right:1px solid #202c43;padding:25px 16px;display:flex;flex-direction:column;z-index:5}.brand{display:flex;align-items:center;gap:11px;padding:0 8px 25px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#9a78ff,#547eea);display:grid;place-items:center;font:800 23px Manrope;color:white;box-shadow:0 8px 26px #7c63e744}.brand b{font:800 19px Manrope;letter-spacing:1.4px}.brand b span{color:#a891ff}.brand small{display:block;color:#7483a2;font-size:9px;letter-spacing:1.5px;margin-top:3px}.workspace{border:1px solid #2c3851;border-radius:9px;padding:11px 12px;color:#aab7d0;font-size:11px;margin:0 0 23px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#56c99d;margin-right:7px}.navlabel{font-size:9px;color:#687794;letter-spacing:1.6px;margin:14px 10px 8px}.navbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;color:#95a3be;padding:11px 12px;border-radius:9px;margin:2px 0;font-size:12px}.navbtn:hover,.navbtn.active{background:#292448;color:#d8cdff}.navbtn.active{box-shadow:inset 3px 0 #a087ff}.navbtn .ico{width:20px;text-align:center;font-size:16px}.sidebar-bottom{margin-top:auto;border-top:1px solid #253149;padding-top:14px}.user{display:flex;align-items:center;gap:10px;padding:12px 7px 0}.avatar{width:33px;height:33px;border-radius:11px;background:linear-gradient(140deg,#8167e8,#387cae);display:grid;place-items:center;font-weight:700}.user small{display:block;color:#8290aa;font-size:10px;margin-top:3px}.main{margin-left:246px;min-height:100vh}.topbar{height:69px;border-bottom:1px solid #202b42;display:flex;align-items:center;justify-content:space-between;padding:0 38px;background:#0b1120}.topbar-tools{display:flex;align-items:center;gap:9px;min-width:0}.reading-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 38px;background:#0d1526;border-bottom:1px solid #202b42}.reading-toolbar-heading{font-size:9px;letter-spacing:1.4px;font-weight:700;color:#a891ff}.reading-control{display:flex;align-items:center;gap:7px;color:#aab7d0;font-size:11px;white-space:nowrap}.reading-control select{width:auto;min-width:132px;max-width:175px;padding:7px 27px 7px 9px;border:1px solid #33415e;border-radius:7px;background:#111b2e;color:#edf0fa;font:inherit}.reading-more-btn{padding:7px 10px!important}body.underline-titles h1,body.underline-titles h2{text-decoration:underline!important;text-underline-offset:.16em;text-decoration-thickness:1px}body.underline-subheadings h3,body.underline-subheadings h4,body.underline-subheadings h5,body.underline-subheadings h6{text-decoration:underline!important;text-underline-offset:.16em;text-decoration-thickness:1px}.crumb{font-size:11px;color:#7f8ca7}.crumb b{color:#e4e8f4;font-weight:600}.search{width:min(310px,42vw);background:#111b2e;border:1px solid #293650;border-radius:9px;padding:9px 12px;color:#e8ecf8;outline:0}.content{max-width:1240px;margin:auto;padding:33px 38px 60px}.eyebrow{font-size:9px;letter-spacing:1.8px;color:#ab96ff;font-weight:700}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:23px}.heading h1{font:800 27px Manrope;margin:9px 0 6px}.heading p{color:#91a0bb;margin:0;font-size:12px}.btn{border:1px solid #3b4263;background:#211f40;color:#d9d0ff;border-radius:8px;padding:10px 14px;font-weight:600;font-size:11px}.btn.primary{background:linear-gradient(110deg,#8568e8,#5e75df);border:0;color:#fff;box-shadow:0 7px 22px #6656cb35}.btn.ghost{background:#141e31;border-color:#2d3b55;color:#bdc8dc}.hero{position:relative;overflow:hidden;border:1px solid #3e3a6d;border-radius:16px;padding:28px 30px;background:radial-gradient(ellipse at 88% 15%,#554598 0,transparent 36%),linear-gradient(110deg,#25234a,#15223c);margin-bottom:18px}.hero:after{content:"✦";position:absolute;right:9%;top:-28px;font-size:170px;color:#b1a0ff15}.hero h2{font:800 25px/1.25 Manrope;margin:13px 0 9px;position:relative;z-index:1}.hero h2 span{color:#ad9aff}.hero p{color:#b2bdd1;font-size:12px;max-width:510px;line-height:1.7;margin:0 0 18px;position:relative;z-index:1}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}.stat,.card,.panel{border:1px solid var(--line);background:var(--panel);border-radius:13px}.stat{padding:16px}.stat .label{font-size:10px;color:#8795af}.stat strong{display:block;font:800 24px Manrope;margin:9px 0 4px}.stat small{color:#6fae9b;font-size:9px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:25px 0 12px}.sectionhead h3{font:700 14px Manrope;margin:0}.muted{color:var(--muted);font-size:11px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{padding:16px}.card h3{font:700 13px Manrope;margin:9px 0 7px}.card p{color:#98a6bf;font-size:11px;line-height:1.6;margin:0}.tag{display:inline-block;color:#bcaaff;background:#2a2548;border-radius:20px;padding:5px 9px;font-size:9px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.resource-list{display:grid;gap:10px}.resource{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #2b3852;background:#121d31;border-radius:10px}.fileico{width:38px;height:38px;display:grid;place-items:center;background:#282348;color:#b9a5ff;border-radius:10px;font-size:17px}.resource b{font-size:11px}.resource small{display:block;color:#8492ad;font-size:9px;margin-top:4px}.resource button{margin-left:auto}.toolrow{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.field{background:#0d1729;border:1px solid #2b3954;color:#e9edf8;border-radius:8px;padding:10px 12px;outline:0;font-size:11px}.field:focus{border-color:#9278f0}.keyword{padding:13px;border:1px solid #2a3852;border-radius:9px;background:#131e32;text-align:left;color:#dce3f2}.keyword:hover,.keyword.selected{border-color:#8f78e9;background:#211f3e}.keyword b{display:block;font-size:12px}.keyword small{color:#8795af;font-size:9px}.detail{padding:22px;border:1px solid #3a3a65;background:linear-gradient(145deg,#1b2140,#111b2d);border-radius:13px}.detail h2{font:800 21px Manrope;margin:12px 0}.detail p{color:#bdc8dc;line-height:1.7;font-size:12px}.option{display:block;width:100%;text-align:left;border:1px solid #33415b;background:#151f33;border-radius:9px;padding:12px;color:#dce4f4;margin:8px 0;font-size:11px}.option.correct{border-color:#4fc69d;background:#183a35}.option.wrong{border-color:#d97883;background:#38242e}.flash{min-height:260px;width:100%;border:1px solid #51477c;background:radial-gradient(ellipse at 50% 0,#443c76,transparent 60%),#11192b;border-radius:16px;color:#f0edff;padding:32px;text-align:center;display:grid;place-items:center}.flash strong{font:700 22px Manrope;max-width:560px}.task{display:flex;align-items:center;gap:10px;border-bottom:1px solid #28354b;padding:13px 2px;font-size:11px}.task input{accent-color:#9a7aff}.task.done span{text-decoration:line-through;color:#77849d}.progress{height:7px;border-radius:8px;background:#2b3851;overflow:hidden;margin:13px 0}.progress i{display:block;height:100%;background:linear-gradient(90deg,#8a6df0,#59a7e8)}.empty{padding:35px;text-align:center;color:#96a4bd;border:1px dashed #394763;border-radius:12px;font-size:12px}.footer-note{color:#667693;font-size:9px;margin-top:25px;line-height:1.6}.hidden{display:none!important}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px 'DM Sans',sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:246px;background:#0d1425;border-right:1px solid #202c43;padding:25px 16px;display:flex;flex-direction:column;z-index:5}.brand{display:flex;align-items:center;gap:11px;padding:0 8px 25px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#9a78ff,#547eea);display:grid;place-items:center;font:800 23px Manrope;color:white;box-shadow:0 8px 26px #7c63e744}.brand b{font:800 19px Manrope;letter-spacing:1.4px}.brand b span{color:#a891ff}.brand small{display:block;color:#7483a2;font-size:9px;letter-spacing:1.5px;margin-top:3px}.workspace{border:1px solid #2c3851;border-radius:9px;padding:11px 12px;color:#aab7d0;font-size:11px;margin:0 0 23px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#56c99d;margin-right:7px}.navlabel{font-size:9px;color:#687794;letter-spacing:1.6px;margin:14px 10px 8px}.navbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;color:#95a3be;padding:11px 12px;border-radius:9px;margin:2px 0;font-size:12px}.navbtn:hover,.navbtn.active{background:#292448;color:#d8cdff}.navbtn.active{box-shadow:inset 3px 0 #a087ff}.navbtn .ico{width:20px;text-align:center;font-size:16px}.sidebar-bottom{margin-top:auto;border-top:1px solid #253149;padding-top:14px}.user{display:flex;align-items:center;gap:10px;padding:12px 7px 0}.avatar{width:33px;height:33px;border-radius:11px;background:linear-gradient(140deg,#8167e8,#387cae);display:grid;place-items:center;font-weight:700}.user small{display:block;color:#8290aa;font-size:10px;margin-top:3px}.main{margin-left:246px;min-height:100vh}.topbar{height:69px;border-bottom:1px solid #202b42;display:flex;align-items:center;justify-content:space-between;padding:0 38px;background:#0b1120}.topbar-tools{display:flex;align-items:center;gap:9px;min-width:0}.crumb{font-size:11px;color:#7f8ca7}.crumb b{color:#e4e8f4;font-weight:600}.search{width:min(310px,42vw);background:#111b2e;border:1px solid #293650;border-radius:9px;padding:9px 12px;color:#e8ecf8;outline:0}.content{max-width:1240px;margin:auto;padding:33px 38px 60px}.eyebrow{font-size:9px;letter-spacing:1.8px;color:#ab96ff;font-weight:700}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:23px}.heading h1{font:800 27px Manrope;margin:9px 0 6px}.heading p{color:#91a0bb;margin:0;font-size:12px}.btn{border:1px solid #3b4263;background:#211f40;color:#d9d0ff;border-radius:8px;padding:10px 14px;font-weight:600;font-size:11px}.btn.primary{background:linear-gradient(110deg,#8568e8,#5e75df);border:0;color:#fff;box-shadow:0 7px 22px #6656cb35}.btn.ghost{background:#141e31;border-color:#2d3b55;color:#bdc8dc}.hero{position:relative;overflow:hidden;border:1px solid #3e3a6d;border-radius:16px;padding:28px 30px;background:radial-gradient(ellipse at 88% 15%,#554598 0,transparent 36%),linear-gradient(110deg,#25234a,#15223c);margin-bottom:18px}.hero:after{content:"✦";position:absolute;right:9%;top:-28px;font-size:170px;color:#b1a0ff15}.hero h2{font:800 25px/1.25 Manrope;margin:13px 0 9px;position:relative;z-index:1}.hero h2 span{color:#ad9aff}.hero p{color:#b2bdd1;font-size:12px;max-width:510px;line-height:1.7;margin:0 0 18px;position:relative;z-index:1}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}.stat,.card,.panel{border:1px solid var(--line);background:var(--panel);border-radius:13px}.stat{padding:16px}.stat .label{font-size:10px;color:#8795af}.stat strong{display:block;font:800 24px Manrope;margin:9px 0 4px}.stat small{color:#6fae9b;font-size:9px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:25px 0 12px}.sectionhead h3{font:700 14px Manrope;margin:0}.muted{color:var(--muted);font-size:11px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.card{padding:16px}.card h3{font:700 13px Manrope;margin:9px 0 7px}.card p{color:#98a6bf;font-size:11px;line-height:1.6;margin:0}.tag{display:inline-block;color:#bcaaff;background:#2a2548;border-radius:20px;padding:5px 9px;font-size:9px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.resource-list{display:grid;gap:10px}.resource{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #2b3852;background:#121d31;border-radius:10px}.fileico{width:38px;height:38px;display:grid;place-items:center;background:#282348;color:#b9a5ff;border-radius:10px;font-size:17px}.resource b{font-size:11px}.resource small{display:block;color:#8492ad;font-size:9px;margin-top:4px}.resource button{margin-left:auto}.toolrow{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.field{background:#0d1729;border:1px solid #2b3954;color:#e9edf8;border-radius:8px;padding:10px 12px;outline:0;font-size:11px}.field:focus{border-color:#9278f0}.keyword{padding:13px;border:1px solid #2a3852;border-radius:9px;background:#131e32;text-align:left;color:#dce3f2}.keyword:hover,.keyword.selected{border-color:#8f78e9;background:#211f3e}.keyword b{display:block;font-size:12px}.keyword small{color:#8795af;font-size:9px}.detail{padding:22px;border:1px solid #3a3a65;background:linear-gradient(145deg,#1b2140,#111b2d);border-radius:13px}.detail h2{font:800 21px Manrope;margin:12px 0}.detail p{color:#bdc8dc;line-height:1.7;font-size:12px}.option{display:block;width:100%;text-align:left;border:1px solid #33415b;background:#151f33;border-radius:9px;padding:12px;color:#dce4f4;margin:8px 0;font-size:11px}.option.correct{border-color:#4fc69d;background:#183a35}.option.wrong{border-color:#d97883;background:#38242e}.flash{min-height:260px;width:100%;border:1px solid #51477c;background:radial-gradient(ellipse at 50% 0,#443c76,transparent 60%),#11192b;border-radius:16px;color:#f0edff;padding:32px;text-align:center;display:grid;place-items:center}.flash strong{font:700 22px Manrope;max-width:560px}.task{display:flex;align-items:center;gap:10px;border-bottom:1px solid #28354b;padding:13px 2px;font-size:11px}.task input{accent-color:#9a7aff}.task.done span{text-decoration:line-through;color:#77849d}.progress{height:7px;border-radius:8px;background:#2b3851;overflow:hidden;margin:13px 0}.progress i{display:block;height:100%;background:linear-gradient(90deg,#8a6df0,#59a7e8)}.empty{padding:35px;text-align:center;color:#96a4bd;border:1px dashed #394763;border-radius:12px;font-size:12px}.footer-note{color:#667693;font-size:9px;margin-top:25px;line-height:1.6}.hidden{display:none!important}
 .modal-backdrop{position:fixed;inset:0;background:#050916c9;display:grid;place-items:center;padding:18px;z-index:20}
 .modal{width:min(560px,100%);max-height:90vh;overflow:auto;border:1px solid #3a4662;background:#121c30;border-radius:16px;padding:22px;box-shadow:0 24px 80px #0009}
 .modal h2{font:800 20px Manrope;margin:0 0 7px}.modal p{color:#91a0bb;font-size:11px;line-height:1.6;margin:0 0 17px}
@@ -16,7 +16,7 @@
 .resource-actions{display:flex;gap:6px;margin-left:auto;align-items:center;flex-wrap:wrap}.resource-actions .btn{padding:7px 9px;font-size:9px}
 .mobilemenu{display:none}
 @media(max-width:900px){.sidebar{width:215px}.main{margin-left:215px}.content{padding:27px 22px}.topbar{padding:0 22px}.stats{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:650px){.sidebar{transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.mobilemenu{display:inline-block}.topbar{padding:0 12px;height:60px;gap:7px}.topbar-tools{gap:6px}.reading-toolbar{padding:9px 12px;gap:7px}.reading-toolbar-heading{width:100%}.reading-control{flex:1 1 30%;display:grid;gap:4px;font-size:10px}.reading-control select{width:100%;min-width:0;max-width:none;padding:7px 5px;font-size:11px}.reading-more-btn{font-size:10px!important;padding:7px 8px!important}.content{padding:23px 15px}.search{width:120px;padding:8px 7px;font-size:10px}.heading{flex-direction:column}.heading h1{font-size:23px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.grid{grid-template-columns:1fr}.hero{padding:23px 19px}.hero h2{font-size:22px}}
+@media(max-width:650px){.sidebar{transform:translateX(-100%);transition:.2s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.mobilemenu{display:inline-block}.topbar{padding:0 12px;height:60px;gap:7px}.topbar-tools{gap:6px}.content{padding:23px 15px}.search{width:120px;padding:8px 7px;font-size:10px}.heading{flex-direction:column}.heading h1{font-size:23px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.grid{grid-template-columns:1fr}.hero{padding:23px 19px}.hero h2{font-size:22px}}
 
 .auth-gate{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 80% 0,#30275e 0,transparent 45%),#080d1b;display:grid;place-items:center;padding:20px}
 .auth-card{width:min(460px,100%);border:1px solid #3a4565;border-radius:18px;background:#111a2d;padding:26px;box-shadow:0 24px 80px #0009}
@@ -32,17 +32,23 @@
 .review-item{border:1px solid #303d58;border-radius:10px;padding:12px;margin:9px 0;background:#151f33}
 .review-item b{font-size:11px}.review-item p{font-size:10px;color:#9ba9c1;line-height:1.5}
 .admin-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-:root{--reading-font-body:'DM Sans',sans-serif;--reading-font-heading:'Manrope',sans-serif;--reading-scale:1}
-body{font-family:var(--reading-font-body)!important;font-size:15px;line-height:1.6}
-button,input,select,textarea{font-family:var(--reading-font-body)!important}
-h1,h2,h3,h4,h5,h6,.brand b,.auth-brand,.stat strong,.flash strong,.logo{font-family:var(--reading-font-heading)!important}
-.navbtn,.btn,.option,.field,.resource b,.keyword b{font-size:calc(13px * var(--reading-scale))!important}
-.workspace,.heading p,.hero p,.card p,.detail p,.review-item p,.muted,.formfield label{font-size:calc(13px * var(--reading-scale))!important}
-.resource small,.keyword small,.stat .label,.stat small,.footer-note,.user small,.navlabel,.crumb,.tag,.eyebrow{font-size:calc(11px * var(--reading-scale))!important}
-.formfield textarea,.formfield input{line-height:1.6}
-.reading-preview{border:1px solid #35435e;background:#0d1729;border-radius:12px;padding:18px;margin-top:14px}
-.reading-preview h2{font-size:21px;margin:0 0 9px}
-.reading-preview p{font-size:calc(14px * var(--reading-scale));line-height:1.75;color:#c5d0e4;margin:0}
+
+.note-format-panel{border:1px solid #35435e;border-radius:10px;padding:14px;background:#0e182a;margin:14px 0}
+.note-format-panel>p{font-size:11px;color:#9ba9c1;margin:6px 0 12px}
+.note-title-input{font-size:19px!important;font-weight:700;line-height:1.4!important}
+.note-rich-editor{min-height:230px;padding:15px;border:1px solid #34435f;border-radius:9px;background:#0c1526;color:#edf0fa;outline:none;line-height:1.75;white-space:normal;overflow-wrap:anywhere}
+.note-rich-editor:focus{border-color:#8f7be2;box-shadow:0 0 0 2px #8f7be233}
+.note-rich-editor:empty:before{content:attr(data-placeholder);color:#74829d;pointer-events:none}
+.note-rich-editor p{margin:0 0 10px}
+.note-rich-editor h3,.note-reader-body h3{font-size:1.18em;font-weight:700;margin:18px 0 8px}
+.note-rich-editor h2,.note-reader-body h2{font-size:1.32em;font-weight:800;margin:20px 0 9px}
+.note-rich-editor ul,.note-rich-editor ol,.note-reader-body ul,.note-reader-body ol{padding-left:25px;margin:8px 0}
+.note-rich-editor blockquote,.note-reader-body blockquote{border-left:3px solid #8d79e5;padding-left:12px;color:#bfcbe0;margin:12px 0}
+.note-title-input.note-underline-title,.note-reader-title.note-underline-title{text-decoration:underline!important;text-underline-offset:.18em;text-decoration-thickness:1px}
+.note-rich-editor.note-underline-subheadings h3,.note-reader-body.note-underline-subheadings h3{text-decoration:underline!important;text-underline-offset:.18em;text-decoration-thickness:1px}
+.note-reader-title{margin:18px 0 8px}
+.note-reader-body{white-space:normal;line-height:1.8;color:#dce4f4;overflow-wrap:anywhere}
+.note-reader-body p{margin:0 0 13px}
 </style></head>
 <body><div id="authGate" class="auth-gate hidden">
   <div class="auth-card">
@@ -67,8 +73,8 @@ h1,h2,h3,h4,h5,h6,.brand b,.auth-brand,.stat strong,.flash strong,.logo{font-fam
 <div class="navlabel">WORKSPACE</div>
 <button class="navbtn active" data-page="Overview"><span class="ico">▦</span> Overview</button><button class="navbtn" data-page="Subjects"><span class="ico">◫</span> Subjects</button><button class="navbtn" data-page="Notes library"><span class="ico">▤</span> Notes library</button><button class="navbtn" data-page="Keyword vault"><span class="ico">⌘</span> Keyword vault</button>
 <div class="navlabel">PRACTICE</div><button class="navbtn" data-page="Quiz arena"><span class="ico">◈</span> Quiz arena</button><button class="navbtn" data-page="Flashcards"><span class="ico">▣</span> Flashcards</button>
-<div class="sidebar-bottom"><div class="navlabel">YOUR SPACE</div><button class="navbtn" data-page="Reading settings"><span class="ico">Aa</span> Reading settings</button><button class="navbtn hidden" id="settingsNav" data-page="Settings"><span class="ico">⚙</span> Settings</button><button class="navbtn" id="adminLoginOpen" type="button"><span class="ico">♛</span> Admin sign in</button><button class="navbtn hidden" id="adminNav" data-page="Admin panel"><span class="ico">♛</span> Admin panel</button><div class="user"><div class="avatar">V</div><div><b id="userlabel">Visitor</b><small>Public access</small></div></div></div></aside>
-<main class="main"><header class="topbar"><div><button class="btn ghost mobilemenu" id="menu">☰</button> <span class="crumb">Workspace　›　<b id="crumb">Overview</b></span></div><div class="topbar-tools"><input class="search" id="globalSearch" placeholder="⌕  Search notes and keywords..."></div></header><div class="reading-toolbar" id="readingToolbar"><span class="reading-toolbar-heading">READING DISPLAY</span><label class="reading-control">Titles<select id="topTitleFont"><option value="manrope">Manrope</option><option value="dm-sans">DM Sans</option><option value="atkinson">Atkinson Hyperlegible</option><option value="lexend">Lexend</option></select></label><label class="reading-control">Body<select id="topBodyFont"><option value="dm-sans">DM Sans</option><option value="atkinson">Atkinson Hyperlegible</option><option value="lexend">Lexend</option><option value="manrope">Manrope</option></select></label><label class="reading-control">Text size<select id="topReadingSize"><option value="1">Comfortable</option><option value="1.12">Large</option><option value="1.24">Extra large</option></select></label><label class="reading-control">Underline<select id="topUnderline"><option value="none">Off</option><option value="titles">Titles</option><option value="subheadings">Subheadings</option><option value="both">Both</option></select></label><button class="btn ghost reading-more-btn" id="fontSettingsOpen" type="button">More settings</button></div><div class="content" id="content"></div></main></div>
+<div class="sidebar-bottom"><div class="navlabel">YOUR SPACE</div><button class="navbtn hidden" id="settingsNav" data-page="Settings"><span class="ico">⚙</span> Settings</button><button class="navbtn" id="adminLoginOpen" type="button"><span class="ico">♛</span> Admin sign in</button><button class="navbtn hidden" id="adminNav" data-page="Admin panel"><span class="ico">♛</span> Admin panel</button><div class="user"><div class="avatar">V</div><div><b id="userlabel">Visitor</b><small>Public access</small></div></div></div></aside>
+<main class="main"><header class="topbar"><div><button class="btn ghost mobilemenu" id="menu">☰</button> <span class="crumb">Workspace　›　<b id="crumb">Overview</b></span></div><div class="topbar-tools"><input class="search" id="globalSearch" placeholder="⌕  Search notes and keywords..."></div></header><div class="content" id="content"></div></main></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -137,7 +143,7 @@ async function loadCloudData(){
  if(flashRows.length)cards=flashRows.map(r=>[r.content.front||r.title,r.content.back||'',r.content.subject||'General']);
  if(quizRows.length)questions=quizRows.map(r=>[r.content.question||r.title,r.content.options||[],Number(r.content.correctIndex)||0,r.content.explanation||'']);
  const noteRows=contentData.filter(r=>r.content_type==='note');
- const typedNotes=noteRows.map(r=>({id:r.id,title:r.title,subject:r.content.subject||'General',stage:r.content.stage||'Stage 9',chapter:r.content.chapter||'Typed note',desc:r.content.body||'',author:viewerId&&r.owner_id===viewerId?'You':'Rex Hub member',storage_path:null,fileName:'',moderation_status:r.moderation_status,isTypedNote:true,owner_id:r.owner_id}));
+ const typedNotes=noteRows.map(r=>({id:r.id,title:r.title,subject:r.content.subject||'General',stage:r.content.stage||'Stage 9',chapter:r.content.chapter||'Typed note',desc:r.content.body||'',bodyHtml:r.content.bodyHtml||null,titleFont:r.content.titleFont||'manrope',bodyFont:r.content.bodyFont||'dm-sans',underlineMode:r.content.underlineMode||'none',author:viewerId&&r.owner_id===viewerId?'You':'Rex Hub member',storage_path:null,fileName:'',moderation_status:r.moderation_status,isTypedNote:true,owner_id:r.owner_id}));
  notes=[...notes.filter(n=>!n.isTypedNote),...typedNotes];
  canContribute=!!viewerId&&(isAdmin||!!permission?.can_contribute);
 }
@@ -166,7 +172,11 @@ async function claimAdmin(){
 }
 function noteSubmissionForm(){
  if(!canContribute)return '';
- return '<form id="typedNoteForm" class="admin-section"><h3>✎ Write a note</h3><p>'+(currentProfile.role==='admin'?'Your note will be published immediately.':'Your typed note will be sent to the administrator for approval.')+'</p><div class="formgrid"><div class="formfield"><label>Note title</label><input class="field" name="title" maxlength="160" required></div><div class="formfield"><label>Subject</label><select class="field" name="subject" required><option>Mathematics</option><option>Biology</option><option>Physics</option><option>Chemistry</option><option>English</option><option>Global Perspectives</option><option>French</option><option>Computing</option><option>Telugu</option></select></div><div class="formfield"><label>Cambridge stage</label><input class="field" name="stage" maxlength="40" value="Stage 9" required></div><div class="formfield"><label>Chapter / topic</label><input class="field" name="chapter" maxlength="100" required></div></div><div class="formfield"><label>Write your note</label><textarea class="field" name="note_body" maxlength="12000" rows="10" required placeholder="Type your study notes here..." style="width:100%;line-height:1.65;resize:vertical"></textarea></div><div class="form-actions"><button class="btn primary" type="submit">Submit typed note</button></div></form>'+
+ return '<form id="typedNoteForm" class="admin-section note-composer"><h3>✎ Write a note</h3><p>'+(currentProfile.role==='admin'?'Your note will be published immediately.':'Your typed note will be sent to the administrator for approval.')+'</p>'+
+ '<div class="formgrid"><div class="formfield"><label>Note title</label><input class="field note-title-input" id="noteTitleInput" name="title" maxlength="160" required></div><div class="formfield"><label>Subject</label><select class="field" name="subject" required><option>Mathematics</option><option>Biology</option><option>Physics</option><option>Chemistry</option><option>English</option><option>Global Perspectives</option><option>French</option><option>Computing</option><option>Telugu</option></select></div><div class="formfield"><label>Cambridge stage</label><input class="field" name="stage" maxlength="40" value="Stage 9" required></div><div class="formfield"><label>Chapter / topic</label><input class="field" name="chapter" maxlength="100" required></div></div>'+
+ '<div class="note-format-panel"><b>Format this note</b><p>These choices apply only to the note you are writing. Public readers see the finished note, not these controls.</p><div class="formgrid"><div class="formfield"><label for="noteTitleFont">Title font</label><select class="field" id="noteTitleFont"><option value="manrope">Manrope</option><option value="dm-sans">DM Sans</option><option value="atkinson">Atkinson Hyperlegible</option><option value="lexend">Lexend</option></select></div><div class="formfield"><label for="noteBodyFont">Body font</label><select class="field" id="noteBodyFont"><option value="dm-sans">DM Sans</option><option value="atkinson">Atkinson Hyperlegible</option><option value="lexend">Lexend</option><option value="manrope">Manrope</option></select></div><div class="formfield"><label for="noteUnderline">Underline headings</label><select class="field" id="noteUnderline"><option value="none">Off</option><option value="titles">Titles</option><option value="subheadings">Subheadings</option><option value="both">Titles and subheadings</option></select></div></div></div>'+
+ '<div class="formfield"><div class="row"><label>Note content</label><button class="btn ghost" id="addNoteSubheading" type="button">＋ Add subheading</button></div><div id="noteEditor" class="note-rich-editor" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Write your notes here. Use Add subheading to create section headings..."></div><small class="muted">Press Enter for a new paragraph. Add subheading inserts a section heading.</small></div>'+
+ '<div class="form-actions"><button class="btn primary" type="submit">Submit typed note</button></div></form>'+
  '<form id="resourceSubmitForm" class="admin-section"><h3>＋ Upload a study resource</h3><p>'+(currentProfile.role==='admin'?'As administrator, your resource will be published immediately.':'Your resource will be sent to the administrator for approval.')+'</p>'+
  '<div class="formgrid"><div class="formfield"><label>Resource title</label><input class="field" name="title" maxlength="140" required></div><div class="formfield"><label>Subject</label><select class="field" name="subject" required><option>Mathematics</option><option>Biology</option><option>Physics</option><option>Chemistry</option><option>English</option><option>Global Perspectives</option><option>French</option><option>Computing</option><option>Telugu</option></select></div>'+
  '<div class="formfield"><label>Cambridge stage</label><input class="field" name="stage" maxlength="40" value="Stage 9" required></div><div class="formfield"><label>Chapter / topic</label><input class="field" name="chapter" maxlength="100" required></div></div>'+
@@ -175,14 +185,22 @@ function noteSubmissionForm(){
  '<div class="form-actions"><button class="btn primary" type="submit">Submit resource</button></div></form>';
 }
 async function submitTypedNote(form){
- const fd=new FormData(form),title=String(fd.get('title')||'').trim(),subject=String(fd.get('subject')||'').trim(),stage=String(fd.get('stage')||'').trim(),chapter=String(fd.get('chapter')||'').trim(),body=String(fd.get('note_body')||'').trim();
- if(!title||!subject||!stage||!chapter||!body)throw new Error('Complete all fields before submitting your note.');
+ const fd=new FormData(form),title=String(fd.get('title')||'').trim(),subject=String(fd.get('subject')||'').trim(),stage=String(fd.get('stage')||'').trim(),chapter=String(fd.get('chapter')||'').trim();
+ const editor=$('#noteEditor');
+ const bodyHtml=sanitizeNoteHTML(editor?.innerHTML||'');
+ const body=String(editor?.innerText||editor?.textContent||'').replace(/\\u00a0/g,' ').trim();
+ if(!title||!subject||!stage||!chapter||!body)throw new Error('Complete the title, details and note content before submitting.');
  if(body.length>12000)throw new Error('Keep the note under 12,000 characters.');
+ const allowedFonts=['manrope','dm-sans','atkinson','lexend'];
+ const titleFont=allowedFonts.includes($('#noteTitleFont').value)?$('#noteTitleFont').value:'manrope';
+ const bodyFont=allowedFonts.includes($('#noteBodyFont').value)?$('#noteBodyFont').value:'dm-sans';
+ const underlineChoice=$('#noteUnderline').value;
+ const underlineMode=['none','titles','subheadings','both'].includes(underlineChoice)?underlineChoice:'none';
  const status=currentProfile?.role==='admin'?'approved':'pending';
- const {error}=await sb.from('community_content').insert({owner_id:authSession.user.id,content_type:'note',title,content:{subject,stage,chapter,body},moderation_status:status});
+ const {error}=await sb.from('community_content').insert({owner_id:authSession.user.id,content_type:'note',title,content:{subject,stage,chapter,body,bodyHtml,titleFont,bodyFont,underlineMode},moderation_status:status});
  if(error)throw error;
  await refreshCloud();
- alert(status==='approved'?'Your typed note is now published.':'Your typed note was submitted for admin approval.');
+ alert(status==='approved'?'Your formatted note is now published.':'Your formatted note was submitted for admin approval.');
 }
 async function removeTypedNote(id){
  const record=notes.find(n=>String(n.id)===String(id)&&n.isTypedNote);if(!record)return;
@@ -389,7 +407,6 @@ async function getResourceFile(id){const db=await openResourceDB();return new Pr
 async function removeResourceFile(id){try{const db=await openResourceDB();await new Promise((resolve,reject)=>{const tx=db.transaction(FILE_STORE,'readwrite');tx.objectStore(FILE_STORE).delete(Number(id));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}catch(e){}}
 function save(){localStorage.setItem('rex_notes',JSON.stringify(notes));localStorage.setItem('rex_words',JSON.stringify(words));localStorage.setItem('rex_cards',JSON.stringify(cards));}
 function go(p){page=p;if(p==='Subjects')selectedSubject=null;$('#crumb').textContent=p;$$('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===p));render();$('#sidebar').classList.remove('open')}
-$('#fontSettingsOpen').onclick=()=>go('Reading settings');
 $$('.navbtn[data-page]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));$('#menu').onclick=()=>$('#sidebar').classList.toggle('open');
 $('#globalSearch').addEventListener('input',e=>{if(page!=='Notes library')go('Notes library');renderNotes(e.target.value)});
 function heading(k,t,d,act=''){return '<div class="heading"><div><div class="eyebrow">'+k+'</div><h1>'+t+'</h1><p>'+d+'</p></div>'+act+'</div>'}
@@ -405,7 +422,12 @@ else if(page==='Notes library'){
  (canContribute?noteSubmissionForm():'')+
  '<div class="toolrow"><input class="field" id="noteSearch" placeholder="Search title, topic or chapter..."><select class="field" id="subjectFilter"><option>All subjects</option>'+subjects.map(s=>'<option>'+s+'</option>').join('')+'</select></div><div id="noteResults"></div>';
  $('#noteSearch').oninput=e=>renderNotes(e.target.value);$('#subjectFilter').onchange=()=>renderNotes($('#noteSearch').value);renderNotes();
- if($('#typedNoteForm'))$('#typedNoteForm').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await submitTypedNote(e.currentTarget)}catch(err){alert(err.message||'Could not submit typed note.')}finally{b.disabled=false}};
+ if($('#typedNoteForm')){
+  ['noteTitleFont','noteBodyFont','noteUnderline'].forEach(id=>$('#'+id).addEventListener('change',applyNoteComposerSettings));
+  applyNoteComposerSettings();
+  $('#addNoteSubheading').onclick=()=>{const editor=$('#noteEditor');editor.focus();editor.insertAdjacentHTML('beforeend','<h3>Subheading</h3><p><br></p>');};
+  $('#typedNoteForm').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await submitTypedNote(e.currentTarget)}catch(err){alert(err.message||'Could not submit typed note.')}finally{b.disabled=false}};
+ }
  if($('#resourceSubmitForm'))$('#resourceSubmitForm').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await submitResource(e.currentTarget)}catch(err){alert(err.message||'Could not submit resource.')}finally{b.disabled=false}};
 }
 else if(page==='Keyword vault'){
@@ -430,11 +452,6 @@ else if(page==='Flashcards'){
 }
 
 else if(page==='Admin panel'){renderAdminPanel().catch(err=>{$('#content').innerHTML='<div class="empty">Could not load admin tools: '+escapeHTML(err.message)+'</div>'})}
-else if(page==='Reading settings'){
- c.innerHTML=heading('MAKE IT COMFORTABLE','Reading settings','Choose separate fonts for page titles and reading text.')+
- '<div class="panel" style="padding:22px;max-width:720px"><div class="formgrid"><div class="formfield"><label for="titleFont">Title font</label><select class="field" id="titleFont"><option value="manrope">Manrope</option><option value="dm-sans">DM Sans</option><option value="atkinson">Atkinson Hyperlegible</option><option value="lexend">Lexend</option></select></div><div class="formfield"><label for="bodyFont">Body font</label><select class="field" id="bodyFont"><option value="dm-sans">DM Sans</option><option value="atkinson">Atkinson Hyperlegible</option><option value="lexend">Lexend</option><option value="manrope">Manrope</option></select></div></div><div class="formfield"><label for="readingSize">Text size</label><select class="field" id="readingSize"><option value="1">Comfortable</option><option value="1.12">Large</option><option value="1.24">Extra large</option></select></div><div class="formfield"><label for="underlineMode">Underline</label><select class="field" id="underlineMode"><option value="none">Off</option><option value="titles">Titles</option><option value="subheadings">Subheadings</option><option value="both">Titles and subheadings</option></select></div><div class="reading-preview"><span class="eyebrow">LIVE PREVIEW</span><h2 id="readingPreviewTitle">Clear notes. Better learning.</h2><p id="readingPreviewBody">The quick brown fox jumps over the lazy dog. Your title font and body font can now be selected independently.</p></div><p class="footer-note">Title and body fonts are saved separately on this device and apply across REX HUB. You can change them any time.</p><button class="btn ghost" type="button" id="resetReadingSettings">Reset to default</button></div>';
- bindReadingSettings();
-}
 else if(page==='Settings'){
  const adminSetup=currentProfile?.role==='admin'
   ?'<div class="local-note">Owner administrator access is active for this account.</div>'
@@ -506,7 +523,7 @@ function resource(n){
  const canRemove=currentProfile?.role==='admin'||(n.author==='You'&&['pending','rejected'].includes(n.moderation_status));
  return '<div class="resource"><div class="fileico">'+(n.isTypedNote?'✎':(n.fileName?'📎':'▤'))+'</div><div style="min-width:0"><b>'+escapeHTML(n.title)+'</b><small>'+escapeHTML(n.subject)+' · '+escapeHTML(n.stage)+' · '+escapeHTML(n.chapter)+' · By '+escapeHTML(n.author)+state+(n.isTypedNote?' · Typed note':(n.fileName?' · '+escapeHTML(n.fileName):''))+'</small></div><div class="resource-actions">'+(n.isTypedNote?'<button class="btn ghost" data-open-note="'+escapeHTML(n.id)+'">Read notes</button>':'')+(n.fileName?'<button class="btn ghost" data-view-file="'+n.id+'">View</button>':'')+(canRemove?'<button class="btn ghost" data-delete-note="'+escapeHTML(n.id)+'">Remove</button>':'')+'</div></div>'
 }
-function renderNotes(q=''){let f=notes.filter(n=>(($('#subjectFilter')?.value||'All subjects')==='All subjects'||n.subject===$('#subjectFilter').value)&&(n.title+' '+n.subject+' '+n.chapter+' '+n.desc).toLowerCase().includes(q.toLowerCase()));$('#noteResults').innerHTML='<div class="detail hidden" id="noteReader" style="margin-bottom:14px"><div class="row"><span class="tag">READING NOTE</span><button class="btn ghost" type="button" id="closeNoteReader">Close</button></div><h2 id="noteReaderTitle"></h2><p class="muted" id="noteReaderMeta"></p><div id="noteReaderBody" style="white-space:pre-wrap;line-height:1.8;color:#dce4f4"></div></div>'+(f.length?'<div class="resource-list">'+f.map(resource).join('')+'</div>':'<div class="empty">No matching approved resources found.</div>')}
+function renderNotes(q=''){let f=notes.filter(n=>(($('#subjectFilter')?.value||'All subjects')==='All subjects'||n.subject===$('#subjectFilter').value)&&(n.title+' '+n.subject+' '+n.chapter+' '+n.desc).toLowerCase().includes(q.toLowerCase()));$('#noteResults').innerHTML='<div class="detail hidden note-reader" id="noteReader" style="margin-bottom:14px"><div class="row"><span class="tag">READING NOTE</span><button class="btn ghost" type="button" id="closeNoteReader">Close</button></div><h2 id="noteReaderTitle" class="note-reader-title"></h2><p class="muted" id="noteReaderMeta"></p><div id="noteReaderBody" class="note-reader-body"></div></div>'+(f.length?'<div class="resource-list">'+f.map(resource).join('')+'</div>':'<div class="empty">No matching approved resources found.</div>')}
 function addNoteDialog(){alert('Adding shared study resources is disabled until secure sign-in and admin authorization are connected.');}
 function showWord(i){let w=words[i];$('#wordDetail').classList.remove('hidden');$('#wordDetail').innerHTML='<span class="tag">'+escapeHTML(w[1])+'</span><h2>'+escapeHTML(w[0])+'</h2><p>'+escapeHTML(w[2])+'</p><b class="eyebrow">EXAMPLE</b><p>'+escapeHTML(w[3])+'</p>';}
 function loadQuestion(){let q=questions[qi];$('#qmeta').textContent='QUESTION '+(qi+1)+' / '+questions.length;$('#qbar').style.width=((qi+1)/questions.length*100)+'%';$('#question').textContent=q[0];$('#score').textContent=score;$('#options').innerHTML=q[1].map((o,i)=>'<button class="option" data-option="'+i+'">'+String.fromCharCode(65+i)+'.　'+o+'</button>').join('');$('#explain').classList.add('hidden');$('#next').disabled=true;$('#next').textContent=qi===questions.length-1?'See results':'Next question →';$$('[data-option]').forEach(b=>b.onclick=()=>{if(picked)return;picked=true;let i=+b.dataset.option,ok=i===q[2];if(ok)score++;$$('[data-option]').forEach((x,j)=>{x.disabled=true;if(j===q[2])x.classList.add('correct');else if(j===i)x.classList.add('wrong')});$('#score').textContent=score;$('#explain').classList.remove('hidden');$('#explain').innerHTML='<b>'+(ok?'Correct — well done!':'Not quite — keep learning.')+'</b><p>'+q[3]+'</p>';$('#next').disabled=false});}
@@ -519,7 +536,7 @@ $('#content').addEventListener('click',async e=>{
  const view=e.target.closest('[data-view-file]');
  if(view){try{await viewCloudFile(view.dataset.viewFile)}catch(err){alert(err.message||'Could not download this resource.')}}
  const openNote=e.target.closest('[data-open-note]');
- if(openNote){const note=notes.find(n=>n.isTypedNote&&String(n.id)===String(openNote.dataset.openNote));if(note){let reader=$('#noteReader');if(!reader){reader=document.createElement('section');reader.id='noteReader';reader.className='detail hidden';reader.style.marginBottom='14px';reader.innerHTML='<div class="row"><span class="tag">READING NOTE</span><button class="btn ghost" type="button" id="closeNoteReader">Close</button></div><h2 id="noteReaderTitle"></h2><p class="muted" id="noteReaderMeta"></p><div id="noteReaderBody" style="white-space:pre-wrap;line-height:1.8;color:#dce4f4"></div>';$('#content').prepend(reader);}reader.classList.remove('hidden');$('#noteReaderTitle').textContent=note.title;$('#noteReaderMeta').textContent=note.subject+' · '+note.stage+' · '+note.chapter+' · By '+note.author;$('#noteReaderBody').textContent=note.desc;reader.scrollIntoView({behavior:'smooth',block:'start'});}}
+ if(openNote){const note=notes.find(n=>n.isTypedNote&&String(n.id)===String(openNote.dataset.openNote));if(note)showTypedNote(note);}
  if(e.target.closest('#closeNoteReader'))$('#noteReader')?.classList.add('hidden');
  const remove=e.target.closest('[data-delete-note]');
  if(remove){try{const row=notes.find(n=>String(n.id)===String(remove.dataset.deleteNote));if(row?.isTypedNote)await removeTypedNote(remove.dataset.deleteNote);else await removeCloudResource(remove.dataset.deleteNote)}catch(err){alert(err.message||'Could not delete this resource.')}}
@@ -530,69 +547,58 @@ $('#content').addEventListener('click',async e=>{
  const approveContent=e.target.closest('[data-moderate-content]');
  if(approveContent){try{await moderateItem('community_content',approveContent.dataset.id,approveContent.dataset.moderateContent==='approve'?'approved':'rejected')}catch(err){alert(err.message)}}
 });
-function getReadingFonts(){
- return {
-  'dm-sans':"'DM Sans',sans-serif",
-  manrope:"'Manrope',sans-serif",
-  atkinson:"'Atkinson Hyperlegible',sans-serif",
-  lexend:"'Lexend',sans-serif"
+const NOTE_FONT_STACKS={
+ 'dm-sans':"'DM Sans',sans-serif",
+ manrope:"'Manrope',sans-serif",
+ atkinson:"'Atkinson Hyperlegible',sans-serif",
+ lexend:"'Lexend',sans-serif"
+};
+function applyNoteComposerSettings(){
+ const form=$('#typedNoteForm');if(!form)return;
+ const titleFont=$('#noteTitleFont').value,bodyFont=$('#noteBodyFont').value,underline=$('#noteUnderline').value;
+ $('#noteTitleInput').style.fontFamily=NOTE_FONT_STACKS[titleFont]||NOTE_FONT_STACKS.manrope;
+ $('#noteEditor').style.fontFamily=NOTE_FONT_STACKS[bodyFont]||NOTE_FONT_STACKS['dm-sans'];
+ $('#noteTitleInput').classList.toggle('note-underline-title',underline==='titles'||underline==='both');
+ $('#noteEditor').classList.toggle('note-underline-subheadings',underline==='subheadings'||underline==='both');
+}
+function sanitizeNoteHTML(input){
+ const template=document.createElement('template');
+ template.innerHTML=String(input||'');
+ const allowed=new Set(['P','BR','DIV','H2','H3','H4','UL','OL','LI','STRONG','B','EM','I','U','BLOCKQUOTE']);
+ const clean=node=>{
+  Array.from(node.childNodes).forEach(child=>{
+   if(child.nodeType===3)return;
+   if(child.nodeType!==1){child.remove();return}
+   clean(child);
+   if(!allowed.has(child.tagName)){child.replaceWith(...Array.from(child.childNodes));return}
+   Array.from(child.attributes).forEach(attribute=>child.removeAttribute(attribute.name));
+  });
  };
+ clean(template.content);
+ return template.innerHTML;
 }
-function applyReadingSettings(){
- const fonts=getReadingFonts();
- const oldChoice=localStorage.getItem('rex_reading_font')||'classic';
- const legacy={classic:{title:'manrope',body:'dm-sans'},atkinson:{title:'atkinson',body:'atkinson'},lexend:{title:'lexend',body:'lexend'}};
- const oldPreset=legacy[oldChoice]||legacy.classic;
- const titleChoice=localStorage.getItem('rex_title_font')||oldPreset.title;
- const bodyChoice=localStorage.getItem('rex_body_font')||oldPreset.body;
- const size=localStorage.getItem('rex_reading_size')||'1';
- const savedUnderline=localStorage.getItem('rex_underline_mode')||'none';
- const underline=['none','titles','subheadings','both'].includes(savedUnderline)?savedUnderline:'none';
- if(underline!==savedUnderline)localStorage.setItem('rex_underline_mode',underline);
- document.body.classList.toggle('underline-titles',underline==='titles'||underline==='both');
- document.body.classList.toggle('underline-subheadings',underline==='subheadings'||underline==='both');
- document.documentElement.style.setProperty('--reading-font-body',fonts[bodyChoice]||fonts['dm-sans']);
- document.documentElement.style.setProperty('--reading-font-heading',fonts[titleChoice]||fonts.manrope);
- document.documentElement.style.setProperty('--reading-scale',['1','1.12','1.24'].includes(size)?size:'1');
- const controls=[['topTitleFont',titleChoice],['topBodyFont',bodyChoice],['topReadingSize',['1','1.12','1.24'].includes(size)?size:'1'],['topUnderline',underline],['titleFont',titleChoice],['bodyFont',bodyChoice],['readingSize',['1','1.12','1.24'].includes(size)?size:'1'],['underlineMode',underline]];
- controls.forEach(([id,value])=>{const control=document.getElementById(id);if(control)control.value=value});
+function showTypedNote(note){
+ let reader=$('#noteReader');
+ if(!reader){
+  reader=document.createElement('section');reader.id='noteReader';reader.className='detail hidden note-reader';reader.style.marginBottom='14px';
+  reader.innerHTML='<div class="row"><span class="tag">READING NOTE</span><button class="btn ghost" type="button" id="closeNoteReader">Close</button></div><h2 id="noteReaderTitle" class="note-reader-title"></h2><p class="muted" id="noteReaderMeta"></p><div id="noteReaderBody" class="note-reader-body"></div>';
+  $('#content').prepend(reader);
+ }
+ const titleFont=NOTE_FONT_STACKS[note.titleFont]||NOTE_FONT_STACKS.manrope;
+ const bodyFont=NOTE_FONT_STACKS[note.bodyFont]||NOTE_FONT_STACKS['dm-sans'];
+ const underline=note.underlineMode||'none';
+ reader.classList.remove('hidden');
+ const title=$('#noteReaderTitle'),body=$('#noteReaderBody');
+ title.textContent=note.title;title.style.fontFamily=titleFont;
+ title.classList.toggle('note-underline-title',underline==='titles'||underline==='both');
+ $('#noteReaderMeta').textContent=note.subject+' · '+note.stage+' · '+note.chapter+' · By '+note.author;
+ body.style.fontFamily=bodyFont;
+ body.classList.toggle('note-underline-subheadings',underline==='subheadings'||underline==='both');
+ body.innerHTML=note.bodyHtml?sanitizeNoteHTML(note.bodyHtml):escapeHTML(note.desc||'').replace(/\\n/g,'<br>');
+ reader.scrollIntoView({behavior:'smooth',block:'start'});
 }
-function bindReadingSettings(){
- const title=$('#titleFont'),body=$('#bodyFont'),size=$('#readingSize'),underline=$('#underlineMode'),reset=$('#resetReadingSettings');
- const oldChoice=localStorage.getItem('rex_reading_font')||'classic';
- const legacy={classic:{title:'manrope',body:'dm-sans'},atkinson:{title:'atkinson',body:'atkinson'},lexend:{title:'lexend',body:'lexend'}};
- const oldPreset=legacy[oldChoice]||legacy.classic;
- title.value=localStorage.getItem('rex_title_font')||oldPreset.title;
- body.value=localStorage.getItem('rex_body_font')||oldPreset.body;
- size.value=localStorage.getItem('rex_reading_size')||'1';
- underline.value=localStorage.getItem('rex_underline_mode')||'none';
- title.onchange=()=>{localStorage.setItem('rex_title_font',title.value);applyReadingSettings()};
- body.onchange=()=>{localStorage.setItem('rex_body_font',body.value);applyReadingSettings()};
- size.onchange=()=>{localStorage.setItem('rex_reading_size',size.value);applyReadingSettings()};
- underline.onchange=()=>{localStorage.setItem('rex_underline_mode',underline.value);applyReadingSettings()};
- reset.onclick=()=>{
-  ['rex_reading_font','rex_title_font','rex_body_font','rex_reading_size','rex_underline_mode'].forEach(k=>localStorage.removeItem(k));
-  title.value='manrope';body.value='dm-sans';size.value='1';underline.value='none';applyReadingSettings();
- };
- applyReadingSettings();
-}
-function bindGlobalReadingControls(){
- const title=$('#topTitleFont'),body=$('#topBodyFont'),size=$('#topReadingSize'),underline=$('#topUnderline');
- const oldChoice=localStorage.getItem('rex_reading_font')||'classic';
- const legacy={classic:{title:'manrope',body:'dm-sans'},atkinson:{title:'atkinson',body:'atkinson'},lexend:{title:'lexend',body:'lexend'}};
- const oldPreset=legacy[oldChoice]||legacy.classic;
- title.value=localStorage.getItem('rex_title_font')||oldPreset.title;
- body.value=localStorage.getItem('rex_body_font')||oldPreset.body;
- size.value=localStorage.getItem('rex_reading_size')||'1';
- underline.value=localStorage.getItem('rex_underline_mode')||'none';
- title.onchange=()=>{localStorage.setItem('rex_title_font',title.value);applyReadingSettings()};
- body.onchange=()=>{localStorage.setItem('rex_body_font',body.value);applyReadingSettings()};
- size.onchange=()=>{localStorage.setItem('rex_reading_size',size.value);applyReadingSettings()};
- underline.onchange=()=>{localStorage.setItem('rex_underline_mode',underline.value);applyReadingSettings()};
-}
-$('#fontSettingsOpen').onclick=()=>go('Reading settings');
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-applyReadingSettings();bindGlobalReadingControls();$('#userlabel').textContent=username;render();bootAuth();
+$('#userlabel').textContent=username;render();bootAuth();
 </script><!-- REX HUB public interaction selectors restored -->
 <!-- REX HUB interaction build 2026-12-17c -->
 </body></html>
