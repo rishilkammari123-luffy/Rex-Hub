@@ -115,6 +115,9 @@ async function loadCloudData(){
  if(keywordRows.length)words=keywordRows.map(r=>[r.title,r.content.subject||'General',r.content.definition||'',r.content.example||'',r.id]);
  if(flashRows.length)cards=flashRows.map(r=>[r.content.front||r.title,r.content.back||'',r.content.subject||'General']);
  if(quizRows.length)questions=quizRows.map(r=>[r.content.question||r.title,r.content.options||[],Number(r.content.correctIndex)||0,r.content.explanation||'']);
+ const noteRows=(contentData||[]).filter(r=>r.content_type==='note');
+ const typedNotes=noteRows.map(r=>({id:r.id,title:r.title,subject:r.content.subject||'General',stage:r.content.stage||'Stage 9',chapter:r.content.chapter||'Typed note',desc:r.content.body||'',author:viewerId&&r.owner_id===viewerId?'You':'Rex Hub member',storage_path:null,fileName:'',moderation_status:r.moderation_status,isTypedNote:true,owner_id:r.owner_id}));
+ notes=[...notes.filter(n=>!n.isTypedNote),...typedNotes];
  canContribute=false;
  if(viewerId){
   const {data:permission,error:permissionError}=await sb.from('content_permissions').select('can_contribute').eq('user_id',viewerId).maybeSingle();
@@ -147,12 +150,30 @@ async function claimAdmin(){
 }
 function noteSubmissionForm(){
  if(!canContribute)return '';
- return '<form id="resourceSubmitForm" class="admin-section"><h3>＋ Submit a study resource</h3><p>'+(currentProfile.role==='admin'?'As administrator, your resource will be published immediately.':'Your resource will be sent to the administrator for approval.')+'</p>'+
+ return '<form id="typedNoteForm" class="admin-section"><h3>✎ Write a note</h3><p>'+(currentProfile.role==='admin'?'Your note will be published immediately.':'Your typed note will be sent to the administrator for approval.')+'</p><div class="formgrid"><div class="formfield"><label>Note title</label><input class="field" name="title" maxlength="160" required></div><div class="formfield"><label>Subject</label><select class="field" name="subject" required><option>Mathematics</option><option>Biology</option><option>Physics</option><option>Chemistry</option><option>English</option><option>Global Perspectives</option><option>French</option><option>Computing</option><option>Telugu</option></select></div><div class="formfield"><label>Cambridge stage</label><input class="field" name="stage" maxlength="40" value="Stage 9" required></div><div class="formfield"><label>Chapter / topic</label><input class="field" name="chapter" maxlength="100" required></div></div><div class="formfield"><label>Write your note</label><textarea class="field" name="note_body" maxlength="12000" rows="10" required placeholder="Type your study notes here..." style="width:100%;line-height:1.65;resize:vertical"></textarea></div><div class="form-actions"><button class="btn primary" type="submit">Submit typed note</button></div></form>'+
+ '<form id="resourceSubmitForm" class="admin-section"><h3>＋ Upload a study resource</h3><p>'+(currentProfile.role==='admin'?'As administrator, your resource will be published immediately.':'Your resource will be sent to the administrator for approval.')+'</p>'+
  '<div class="formgrid"><div class="formfield"><label>Resource title</label><input class="field" name="title" maxlength="140" required></div><div class="formfield"><label>Subject</label><select class="field" name="subject" required><option>Mathematics</option><option>Biology</option><option>Physics</option><option>Chemistry</option><option>English</option><option>Global Perspectives</option><option>French</option><option>Computing</option><option>Telugu</option></select></div>'+
  '<div class="formfield"><label>Cambridge stage</label><input class="field" name="stage" maxlength="40" value="Stage 9" required></div><div class="formfield"><label>Chapter / topic</label><input class="field" name="chapter" maxlength="100" required></div></div>'+
  '<div class="formfield"><label>Description</label><textarea class="field" name="description" maxlength="1000" rows="2"></textarea></div>'+
  '<div class="formfield"><label>Attachment (PDF, DOC/DOCX, PNG, JPG or TXT; max 20 MB)</label><input class="field" name="file" type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.txt"></div>'+
  '<div class="form-actions"><button class="btn primary" type="submit">Submit resource</button></div></form>';
+}
+async function submitTypedNote(form){
+ const fd=new FormData(form),title=String(fd.get('title')||'').trim(),subject=String(fd.get('subject')||'').trim(),stage=String(fd.get('stage')||'').trim(),chapter=String(fd.get('chapter')||'').trim(),body=String(fd.get('note_body')||'').trim();
+ if(!title||!subject||!stage||!chapter||!body)throw new Error('Complete all fields before submitting your note.');
+ if(body.length>12000)throw new Error('Keep the note under 12,000 characters.');
+ const status=currentProfile?.role==='admin'?'approved':'pending';
+ const {error}=await sb.from('community_content').insert({owner_id:authSession.user.id,content_type:'note',title,content:{subject,stage,chapter,body},moderation_status:status});
+ if(error)throw error;
+ await refreshCloud();
+ alert(status==='approved'?'Your typed note is now published.':'Your typed note was submitted for admin approval.');
+}
+async function removeTypedNote(id){
+ const record=notes.find(n=>String(n.id)===String(id)&&n.isTypedNote);if(!record)return;
+ if(!confirm('Remove this typed note?'))return;
+ const {error}=await sb.from('community_content').delete().eq('id',id).eq('content_type','note');
+ if(error)throw error;
+ await refreshCloud();
 }
 async function submitResource(form){
  const fd=new FormData(form),file=fd.get('file');
@@ -251,7 +272,7 @@ async function renderAdminPanel(){
  if(r.error)throw r.error;if(cnt.error)throw cnt.error;
  pendingResources=r.data||[];pendingContent=cnt.data||[];
  const renderPendingResource=x=>'<div class="review-item"><b>'+escapeHTML(x.title)+'</b><p>'+escapeHTML(x.subject)+' · '+escapeHTML(x.stage)+' · '+escapeHTML(x.chapter)+'<br>'+escapeHTML(x.description||'')+'<br><span class="muted">Submitted by '+escapeHTML(x.owner_id)+'</span></p><div class="admin-actions"><button class="btn primary" data-moderate-resource="approve" data-id="'+x.id+'">Approve & publish</button><button class="btn ghost" data-moderate-resource="reject" data-id="'+x.id+'">Reject</button></div></div>';
- const renderPendingContent=x=>'<div class="review-item"><b>'+escapeHTML(x.title)+'</b><p>'+escapeHTML(x.content_type)+' · '+escapeHTML(x.content.subject||'General')+'<br>'+escapeHTML(x.content.definition||x.content.back||x.content.explanation||'')+'<br><span class="muted">Submitted by '+escapeHTML(x.owner_id)+'</span></p><div class="admin-actions"><button class="btn primary" data-moderate-content="approve" data-id="'+x.id+'">Approve & publish</button><button class="btn ghost" data-moderate-content="reject" data-id="'+x.id+'">Reject</button></div></div>';
+ const renderPendingContent=x=>'<div class="review-item"><b>'+escapeHTML(x.title)+'</b><p>'+escapeHTML(x.content_type)+' · '+escapeHTML(x.content.subject||'General')+'<br>'+escapeHTML(x.content.body||x.content.definition||x.content.back||x.content.explanation||'')+'<br><span class="muted">Submitted by '+escapeHTML(x.owner_id)+'</span></p><div class="admin-actions"><button class="btn primary" data-moderate-content="approve" data-id="'+x.id+'">Approve & publish</button><button class="btn ghost" data-moderate-content="reject" data-id="'+x.id+'">Reject</button></div></div>';
  c.innerHTML=heading('OWNER CONTROLS','Admin panel','Review submissions, publish learning content and grant contributor access.')+
  '<div class="stats"><div class="stat"><div class="label">PENDING RESOURCES</div><strong>'+pendingResources.length+'</strong></div><div class="stat"><div class="label">PENDING STUDY CONTENT</div><strong>'+pendingContent.length+'</strong></div><div class="stat"><div class="label">YOUR ROLE</div><strong style="font-size:17px">OWNER ADMIN</strong></div><div class="stat"><div class="label">CONTENT PERMISSION</div><strong style="font-size:17px">CONTROLLED</strong></div></div>'+
  '<section class="admin-section"><h3>Pending resource submissions</h3><p>Only approved resources are visible in the student library.</p>'+(pendingResources.length?pendingResources.map(renderPendingResource).join(''):'<div class="empty">No pending resources.</div>')+'</section>'+
@@ -354,6 +375,7 @@ else if(page==='Notes library'){
  (canContribute?noteSubmissionForm():'')+
  '<div class="toolrow"><input class="field" id="noteSearch" placeholder="Search title, topic or chapter..."><select class="field" id="subjectFilter"><option>All subjects</option>'+subjects.map(s=>'<option>'+s+'</option>').join('')+'</select></div><div id="noteResults"></div>';
  $('#noteSearch').oninput=e=>renderNotes(e.target.value);$('#subjectFilter').onchange=()=>renderNotes($('#noteSearch').value);renderNotes();
+ if($('#typedNoteForm'))$('#typedNoteForm').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await submitTypedNote(e.currentTarget)}catch(err){alert(err.message||'Could not submit typed note.')}finally{b.disabled=false}};
  if($('#resourceSubmitForm'))$('#resourceSubmitForm').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{await submitResource(e.currentTarget)}catch(err){alert(err.message||'Could not submit resource.')}finally{b.disabled=false}};
 }
 else if(page==='Keyword vault'){
@@ -447,9 +469,9 @@ function renderSubjectsPage(c){
 function resource(n){
  const state=n.moderation_status&&n.moderation_status!=='approved'?' · '+n.moderation_status.toUpperCase():'';
  const canRemove=currentProfile?.role==='admin'||(n.author==='You'&&['pending','rejected'].includes(n.moderation_status));
- return '<div class="resource"><div class="fileico">'+(n.fileName?'📎':'▤')+'</div><div style="min-width:0"><b>'+escapeHTML(n.title)+'</b><small>'+escapeHTML(n.subject)+' · '+escapeHTML(n.stage)+' · '+escapeHTML(n.chapter)+' · By '+escapeHTML(n.author)+state+(n.fileName?' · '+escapeHTML(n.fileName):'')+'</small></div><div class="resource-actions">'+(n.fileName?'<button class="btn ghost" data-download-file="'+n.id+'">Download</button>':'')+(canRemove?'<button class="btn ghost" data-delete-note="'+n.id+'">Remove</button>':'')+'</div></div>'
+ return '<div class="resource"><div class="fileico">'+(n.isTypedNote?'✎':(n.fileName?'📎':'▤'))+'</div><div style="min-width:0"><b>'+escapeHTML(n.title)+'</b><small>'+escapeHTML(n.subject)+' · '+escapeHTML(n.stage)+' · '+escapeHTML(n.chapter)+' · By '+escapeHTML(n.author)+state+(n.isTypedNote?' · Typed note':(n.fileName?' · '+escapeHTML(n.fileName):''))+'</small></div><div class="resource-actions">'+(n.isTypedNote?'<button class="btn ghost" data-open-note="'+escapeHTML(n.id)+'">Read note</button>':'')+(n.fileName?'<button class="btn ghost" data-download-file="'+n.id+'">Download</button>':'')+(canRemove?'<button class="btn ghost" data-delete-note="'+escapeHTML(n.id)+'">Remove</button>':'')+'</div></div>'
 }
-function renderNotes(q=''){let f=notes.filter(n=>(($('#subjectFilter')?.value||'All subjects')==='All subjects'||n.subject===$('#subjectFilter').value)&&(n.title+' '+n.subject+' '+n.chapter+' '+n.desc).toLowerCase().includes(q.toLowerCase()));$('#noteResults').innerHTML=f.length?'<div class="resource-list">'+f.map(resource).join('')+'</div>':'<div class="empty">No matching approved resources found.</div>'}
+function renderNotes(q=''){let f=notes.filter(n=>(($('#subjectFilter')?.value||'All subjects')==='All subjects'||n.subject===$('#subjectFilter').value)&&(n.title+' '+n.subject+' '+n.chapter+' '+n.desc).toLowerCase().includes(q.toLowerCase()));$('#noteResults').innerHTML='<div class="detail hidden" id="noteReader" style="margin-bottom:14px"><div class="row"><span class="tag">READING NOTE</span><button class="btn ghost" type="button" id="closeNoteReader">Close</button></div><h2 id="noteReaderTitle"></h2><p class="muted" id="noteReaderMeta"></p><div id="noteReaderBody" style="white-space:pre-wrap;line-height:1.8;color:#dce4f4"></div></div>'+(f.length?'<div class="resource-list">'+f.map(resource).join('')+'</div>':'<div class="empty">No matching approved resources found.</div>')}
 function addNoteDialog(){alert('Adding shared study resources is disabled until secure sign-in and admin authorization are connected.');}
 function showWord(i){let w=words[i];$('#wordDetail').classList.remove('hidden');$('#wordDetail').innerHTML='<span class="tag">'+escapeHTML(w[1])+'</span><h2>'+escapeHTML(w[0])+'</h2><p>'+escapeHTML(w[2])+'</p><b class="eyebrow">EXAMPLE</b><p>'+escapeHTML(w[3])+'</p>';}
 function loadQuestion(){let q=questions[qi];$('#qmeta').textContent='QUESTION '+(qi+1)+' / '+questions.length;$('#qbar').style.width=((qi+1)/questions.length*100)+'%';$('#question').textContent=q[0];$('#score').textContent=score;$('#options').innerHTML=q[1].map((o,i)=>'<button class="option" data-option="'+i+'">'+String.fromCharCode(65+i)+'.　'+o+'</button>').join('');$('#explain').classList.add('hidden');$('#next').disabled=true;$('#next').textContent=qi===questions.length-1?'See results':'Next question →';$$('[data-option]').forEach(b=>b.onclick=()=>{if(picked)return;picked=true;let i=+b.dataset.option,ok=i===q[2];if(ok)score++;$$('[data-option]').forEach((x,j)=>{x.disabled=true;if(j===q[2])x.classList.add('correct');else if(j===i)x.classList.add('wrong')});$('#score').textContent=score;$('#explain').classList.remove('hidden');$('#explain').innerHTML='<b>'+(ok?'Correct — well done!':'Not quite — keep learning.')+'</b><p>'+q[3]+'</p>';$('#next').disabled=false});}
@@ -461,8 +483,11 @@ $('#content').addEventListener('click',e=>{if(e.target.closest('#addWord')||e.ta
 $('#content').addEventListener('click',async e=>{
  const download=e.target.closest('[data-download-file]');
  if(download){try{await downloadCloudFile(download.dataset.downloadFile)}catch(err){alert(err.message||'Could not download this resource.')}}
+ const openNote=e.target.closest('[data-open-note]');
+ if(openNote){const note=notes.find(n=>n.isTypedNote&&String(n.id)===String(openNote.dataset.openNote));if(note){const reader=$('#noteReader');reader.classList.remove('hidden');$('#noteReaderTitle').textContent=note.title;$('#noteReaderMeta').textContent=note.subject+' · '+note.stage+' · '+note.chapter+' · By '+note.author;$('#noteReaderBody').textContent=note.desc;reader.scrollIntoView({behavior:'smooth',block:'start'});}}
+ if(e.target.closest('#closeNoteReader'))$('#noteReader')?.classList.add('hidden');
  const remove=e.target.closest('[data-delete-note]');
- if(remove){try{await removeCloudResource(remove.dataset.deleteNote)}catch(err){alert(err.message||'Could not delete this resource.')}}
+ if(remove){try{const row=notes.find(n=>String(n.id)===String(remove.dataset.deleteNote));if(row?.isTypedNote)await removeTypedNote(remove.dataset.deleteNote);else await removeCloudResource(remove.dataset.deleteNote)}catch(err){alert(err.message||'Could not delete this resource.')}}
  const removeKeywordButton=e.target.closest('[data-delete-keyword]');
  if(removeKeywordButton){try{await removeKeyword(removeKeywordButton.dataset.deleteKeyword)}catch(err){alert(err.message||'Could not remove this keyword.')}}
  const approveResource=e.target.closest('[data-moderate-resource]');
